@@ -11,3 +11,7 @@
 
 /* Date filters and safe client-side pagination */
 .filter-bar{flex-wrap:wrap}.filter-bar select{max-width:190px}.pagination{display:flex;justify-content:center;align-items:center;gap:12px;margin:40px auto 0;flex-wrap:wrap}.page-button{padding:12px 18px;background:var(--paper);color:var(--ink);font-size:12px;font-weight:800;border:1px solid var(--hair);border-radius:4px;cursor:pointer}.page-button:not(:disabled):hover{background:var(--green)}.page-button:disabled{cursor:default;opacity:.58}@media(max-width:650px){.filter-bar{justify-content:flex-start}.filter-bar select{max-width:100%;flex:1;min-width:125px}}
+
+/* MediaWeb official identity */
+.brand-logo{display:block;width:clamp(190px,22vw,280px);height:auto;object-fit:contain}.brand-logo-footer{width:240px;max-width:100%}.logo{align-items:center;justify-content:center}.footer-brand .logo{align-items:flex-start}
+@media(max-width:640px){.brand-logo{width:clamp(165px,48vw,225px)}.brand-logo-footer{width:210px}}
