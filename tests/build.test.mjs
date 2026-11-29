@@ -29,7 +29,7 @@ test('admin Media memiliki dashboard penuh untuk CMS utama',async()=>{
 
 test('portal media memiliki arsip, RSS, dan halaman transparansi redaksi',async()=>{
   for(const path of ['arsip/index.html','pedoman-media-siber/index.html','kode-etik/index.html','koreksi/index.html','privasi/index.html','pasang-iklan/index.html','kerja-sama/index.html','kontak/index.html']){
-    assert.match(await read(path),/BisaBikinWeb Media/);
+    assert.match(await read(path),/Media Web/);
   }
   assert.match(await read('feed.xml'),/<rss version="2.0">/);
   assert.match(await read('arsip/index.html'),/Arsip berita/);
