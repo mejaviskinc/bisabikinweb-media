@@ -17,8 +17,8 @@ jobs:
     env:
       MEDIA_CONTENT_SOURCE: bbweb
       MEDIA_MAIN_CONFIG_PATH: source-main/static-source/lib/supabase.ts
-      # Do not index mirrored articles until editorial URL migration is agreed.
-      MEDIA_INDEXABLE: 'false'
+      # Index unique Media landing/category/policy pages; mirrored articles stay noindex.
+      MEDIA_INDEXABLE: 'true'
     steps:
       - name: Checkout Media V2
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -46,8 +46,9 @@ jobs:
           test -f dist/index.html
           test -f dist/CNAME
           test -f dist/admin/index.html
-          test ! -f dist/sitemap.xml
-          grep -q 'noindex,nofollow' dist/index.html
+          test -f dist/sitemap.xml
+          grep -q 'index,follow,max-image-preview:large' dist/index.html
+          grep -q 'noindex,follow' dist/artikel/*/index.html
           ! grep -q 'Konten demonstrasi' dist/index.html
           test "$(find dist/artikel -mindepth 1 -maxdepth 1 -type d | wc -l)" -gt 0
       - name: Upload GitHub Pages artifact
