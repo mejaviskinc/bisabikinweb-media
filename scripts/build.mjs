@@ -156,7 +156,12 @@ const xmlSafe=v=>esc(v);
 const feedItems=articles.filter(a=>a.published_at && Number.isFinite(Date.parse(a.published_at))).slice(0,60);
 await write('feed.xml','<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Media Web</title><link>'+ORIGIN+'/</link><description>Berita dan artikel terbaru Media Web</description><language>id-ID</language>'+feedItems.map(a=>'<item><title>'+xmlSafe(a.title)+'</title><link>'+ORIGIN+articleUrl(a)+'</link><guid isPermaLink="true">'+ORIGIN+articleUrl(a)+'</guid><description>'+xmlSafe(a.excerpt)+'</description><pubDate>'+new Date(a.published_at).toUTCString()+'</pubDate></item>').join('')+'</channel></rss>');
 await write('404.html',shell({title:'Halaman tidak ditemukan',description:'Halaman ini tidak ditemukan.',content:'<div class="container empty-page"><span class="eyebrow">404 / NOT FOUND</span><h1>Halaman tidak ditemukan.</h1><p>Alamat mungkin telah berubah atau halaman belum diterbitkan.</p><a class="explore-button" href="/">Kembali ke beranda →</a></div>'}));
-await write('favicon.svg',"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"15\" fill=\"#111511\"/><path d=\"M12 17v30l13-18 9 18V17l10 15 8-15v30\" fill=\"none\" stroke=\"#B6FF00\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>");
+await write('favicon.svg',`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="12" fill="#080F1D"/>
+  <path fill="#B6FF00" d="M9 12h13l10 13 10-13h13v22H43V25L32 38 21 25v9H9z"/>
+  <path fill="#B6FF00" d="M9 41h12l5 12 6-9 6 9 5-12h12l-5 12H39l-7-9-7 9H14z"/>
+  <path fill="#080F1D" d="M29 29.5a2.8 2.8 0 0 1 4.2-2.4l9.3 5.4a2.8 2.8 0 0 1 0 4.9l-9.3 5.4a2.8 2.8 0 0 1-4.2-2.4z"/>
+</svg>`);
 await write('robots.txt',`User-agent: *\nAllow: /\nDisallow: /admin/\n${INDEXABLE&&!usingDemo?'Sitemap: '+ORIGIN+'/sitemap.xml\n':''}`);
 await write('CNAME','media.bisabikinweb.site\n');
 await write('.nojekyll','');
