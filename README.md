@@ -1,15 +1,16 @@
 # Media Web — portal berita
 
-Source V2 untuk **`media.bisabikinweb.site`**. Desain baru, tetapi tetap membaca konten yang sudah terbit di Supabase BisaBikinWeb utama (`bbweb_articles`). Tidak ada perubahan database atau CMS utama.
+Source V2 untuk **`media.bisabikinweb.site`**. Build produksi membaca tabel `public.media_articles` di project Supabase yang sama dengan website utama. Website utama memakai `public.bbweb_articles`; MediaWeb memakai tabel `media_articles` untuk mirror dan konten editorialnya sendiri. Kedua tabel tidak boleh diasumsikan tersinkron otomatis.
 
 ## Mode produksi
 
 - Homepage editorial, kategori, halaman artikel, pencarian, mode gelap, halaman redaksi, mobile layout.
 - GitHub Pages build per jam dan pada setiap push ke `main`, serta manual melalui Actions.
 - GitHub Action mengambil source Media sendiri **dan** file konfigurasi publishable dari repository `mejaviskinc/bisabikinweb` secara read-only.
-- Build mengambil data publik artikel (`published`, `is_active`) melalui REST dengan public/publishable API key. **Tidak menggunakan service-role key.**
+- Build produksi (`MEDIA_CONTENT_SOURCE=media`) membaca `public.media_articles` dengan filter `status=published`; hanya memakai public/publishable API key, bukan service-role key.
+- `public.bbweb_articles` tetap menjadi CMS artikel utama. Jangan menganggap perubahan status di `bbweb_articles` otomatis mengubah `media_articles`.
 - Validasi build membatalkan deployment jika Supabase tidak dapat diakses atau data kosong, sehingga situs terakhir yang berhasil di-deploy tetap aman.
-- Dashboard admin **asli** tersedia di `https://media.bisabikinweb.site/admin/`, dengan login akun admin BisaBikinWeb yang terverifikasi. Dashboard dapat mengelola artikel `bbweb_articles` melalui RLS yang sudah ada, tanpa database redaksi kedua.
+- Dashboard admin **asli** tersedia di `https://media.bisabikinweb.site/admin/`, dengan login akun admin BisaBikinWeb yang terverifikasi. Dashboard mengelola `public.media_articles` melalui RLS dan allowlist yang sudah ada; tidak menulis ke `public.bbweb_articles`.
 - Halaman unik Media (beranda, rubrik, redaksi, dan kebijakan) dapat diindeks dan dimasukkan ke sitemap. Artikel mirror dari CMS utama, halaman pencarian, dan reader dinamis tetap `noindex,follow` agar tidak bersaing dengan URL artikel utama. Sitemap tidak memuat URL artikel mirror.
 - Artikel bertipe `Berita Bisnis` muncul di rubrik Bisnis, artikel `Ekspor` di rubrik Ekspor. Artikel demonstrasi tidak dipublikasikan saat mode produksi.
 - Kontak, hak penggunaan foto, dan validitas jurnalistik masing-masing konten tetap harus dikurasi secara editorial.
@@ -33,7 +34,7 @@ MEDIA_CONTENT_SOURCE=bbweb MEDIA_MAIN_CONFIG_PATH=source-main/static-source/lib/
 
 ## Dashboard Redaksi Media
 
-Dashboard `/admin/` menampilkan ringkasan status artikel, filter dan pencarian, editor untuk draft/publikasi/arsip, pratinjau, serta upload gambar ke bucket `bbweb-article-images` (5 MB). Semua mutasi dibatasi backend Supabase Auth + policy `bbweb_admin_full_access` dan admin allowlist. Login memakai akun admin BisaBikinWeb yang sama, bukan membuat akun baru. Draft tidak ditampilkan di website publik; konten published akan masuk saat build GitHub Actions berikutnya. **Jangan** menjalankan `supabase/media_schema.sql` di produksi: file itu arsip opsi CMS independen, bukan dashboard aktif.
+Dashboard `/admin/` menampilkan ringkasan status artikel, filter dan pencarian, editor untuk draft/publikasi/arsip, pratinjau, serta upload gambar ke bucket `bbweb-article-images` (5 MB). Dashboard membaca dan mengubah `public.media_articles`, dengan mutasi dibatasi Supabase Auth, RLS, policy `bbweb_admin_full_access`, dan admin allowlist. Login memakai akun admin BisaBikinWeb yang sama, bukan membuat akun baru. Dashboard ini tidak mengubah tabel artikel utama `public.bbweb_articles`. Draft tidak ditampilkan di website publik; konten published akan masuk saat build GitHub Actions berikutnya. **Jangan** menjalankan `supabase/media_schema.sql` di produksi: file itu arsip opsi CMS independen, bukan dashboard aktif.
 
 **Batasan saat ini:** penjadwalan artikel otomatis per tanggal, analitik traffic riil, pengelolaan iklan, dan editor berlapis persetujuan belum diaktifkan. Aksi publish langsung menyimpan status published di database utama; perubahan website publik menunggu build. Karena Media masih mirror situs utama, noindex tetap aktif.
 
@@ -63,3 +64,8 @@ Situs Media masih mirror artikel utama. Karena itu, beranda, halaman rubrik, red
 Belum ada role Editor/Journalist terpisah yang didukung RLS, jadwal publikasi per artikel, berita otomatis dari feed eksternal, verifikasi fakta otomatis, iklan yang dapat dibeli langsung, newsletter aktif, dan data analitik trafik nyata. Jangan menampilkan fitur tersebut sebagai aktif. Sistem masih menggunakan dashboard administrator dengan allowlist yang sudah tersedia.
 
 Kriteria tes tambahan: `npm test` harus memvalidasi policy pages, feed RSS, dan alat audit admin. Deployment produksi tetap dilindungi validasi build serta memakai artikel sungguhan dari CMS utama.
+
+
+### Catatan sinkronisasi CMS (30 November 2026)
+
+Audit tabel menunjukkan `media_articles` adalah tabel mirror/editorial terpisah dari `bbweb_articles`. Pada pemeriksaan terakhir terdapat 98 record MediaWeb, 82 published aktif, 16 draft/nonaktif, dan 0 record dengan `media_original=true`. Seluruh 98 ID yang diperiksa juga ada di CMS utama. Karena itu, seluruh artikel mirror tetap `noindex,follow` dan tidak masuk sitemap Media; jangan menandai mirror sebagai publikasi asli. `content/articles.json` berisi sembilan fixture demo untuk tes lokal, bukan sumber produksi.
