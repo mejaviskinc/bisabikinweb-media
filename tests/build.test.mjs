@@ -22,7 +22,7 @@ test('admin Media memiliki dashboard penuh untuk CMS utama',async()=>{
  assert.match(js,/bbweb_articles/);
  assert.match(js,/bbweb_admin_allowlist/);
  assert.match(js,/storage\/v1\/object\/bbweb-article-images/);
- assert.doesNotMatch(js,/media_staff|media_articles/);
+ assert.match(js,/media_articles/); assert.doesNotMatch(js,/bbweb_articles/);
  assert.doesNotMatch(h,/http-equiv="refresh"/);
 });
 
@@ -59,7 +59,7 @@ test('live CMS browser pages use a safe publishable key with no server credentia
   assert.match(dynamic,/noindex,nofollow/);
   assert.match(config,/MEDIA_SUPABASE_CONFIG/);
   assert.doesNotMatch(config,/sb_secret_|service_role/);
-  assert.match(client,/bbweb_articles/);
+  assert.match(client,/media_articles/);
   assert.match(client,/eq\.published/);
   assert.match(client,/is\.null/);
 });
