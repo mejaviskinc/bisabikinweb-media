@@ -47,6 +47,8 @@ jobs:
           test -f dist/CNAME
           test -f dist/admin/index.html
           test -f dist/sitemap.xml
+          test -s dist/assets/mediaweb-wordmark.svg
+          grep -q 'MEDIAWEB' dist/assets/mediaweb-wordmark.svg
           grep -q 'index,follow,max-image-preview:large' dist/index.html
           grep -q 'noindex,follow' dist/artikel/*/index.html
           ! grep -q 'Konten demonstrasi' dist/index.html
