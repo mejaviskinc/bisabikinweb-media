@@ -19,6 +19,7 @@ jobs:
       MEDIA_MAIN_CONFIG_PATH: source-main/static-source/lib/supabase.ts
       # Index unique Media landing/category/policy pages; mirrored articles stay noindex.
       MEDIA_INDEXABLE: 'true'
+      ADSENSE_CLIENT_ID: ${{ secrets.ADSENSE_CLIENT_ID }}
     steps:
       - name: Checkout Media V2
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
