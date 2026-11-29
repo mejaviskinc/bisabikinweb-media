@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
-      MEDIA_CONTENT_SOURCE: bbweb
+      MEDIA_CONTENT_SOURCE: media
       MEDIA_MAIN_CONFIG_PATH: source-main/static-source/lib/supabase.ts
       # Index unique Media pages; only editor-approved original news articles are indexable.
       MEDIA_INDEXABLE: 'true'
