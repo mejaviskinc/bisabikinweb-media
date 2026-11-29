@@ -66,3 +66,5 @@ test('live CMS browser pages use a safe publishable key with no server credentia
 test('admin links published records to the instant CMS reader',async()=>{
   assert.match(await read('admin/admin.js'),/\/baca\/\?slug=/);
 });
+
+test('production SEO indexes unique Media pages but keeps mirrored articles excluded',async()=>{ const home=await read('index.html'); const category=await read('kategori/teknologi/index.html'); const article=await read('artikel/arah-ai-dalam-bisnis/index.html'); const search=await read('cari/index.html'); const sitemap=await read('sitemap.xml'); const robots=await read('robots.txt'); assert.match(home,/index,follow,max-image-preview:large/); assert.match(category,/index,follow,max-image-preview:large/); assert.match(article,/noindex,follow/); assert.match(search,/noindex,follow/); assert.match(sitemap,/kategori\/teknologi/); assert.doesNotMatch(sitemap,/\/artikel\//); assert.match(robots,/Sitemap: https:\/\/media\.bisabikinweb\.site\/sitemap\.xml/); });
