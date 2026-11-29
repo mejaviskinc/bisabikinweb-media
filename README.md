@@ -1,4 +1,4 @@
-# BisaBikinWeb Media V2 — portal berita
+# Media Web — portal berita
 
 Source V2 untuk **`media.bisabikinweb.site`**. Desain baru, tetapi tetap membaca konten yang sudah terbit di Supabase BisaBikinWeb utama (`bbweb_articles`). Tidak ada perubahan database atau CMS utama.
 
