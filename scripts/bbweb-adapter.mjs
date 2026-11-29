@@ -1,7 +1,7 @@
-/** Convert published public BisaBikinWeb editorial records into the Media V2 shape.
- * The existing CMS remains the source of truth until a separate migration is approved.
+/** Convert published Media Web CMS records into the static publication shape.
+ * The Media Web CMS is isolated from the BisaBikinWeb main-site article table.
  */
-export function normalizeBbwebArticle(row) {
+export function normalizeMediaArticle(row) {
   if (!row || typeof row !== 'object') return null;
   const slug = String(row.id || '').toLowerCase().trim();
   const title = String(row.title || '').trim();
@@ -46,11 +46,11 @@ export function normalizeBbwebArticle(row) {
     content_type: rawCategory.includes('berita') ? 'news' : 'guide'
   };
 }
-export function prepareBbwebArticles(rows) {
+export function prepareMediaArticles(rows) {
   if (!Array.isArray(rows)) throw new Error('Supabase must return an article array.');
   const seen = new Set();
   return rows.filter(r => r?.status === 'published' && r.is_active === true && !r.seller_id && r.author_type !== 'seller')
-    .map(normalizeBbwebArticle)
+    .map(normalizeMediaArticle)
     .filter(a => a && !seen.has(a.slug) && seen.add(a.slug))
     .sort((a, b) => Number(b.content_type === 'news') - Number(a.content_type === 'news') || (Date.parse(b.published_at || 0) || 0) - (Date.parse(a.published_at || 0) || 0));
 }
