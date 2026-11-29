@@ -1,6 +1,6 @@
 import { readFile, writeFile, mkdir, cp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { prepareBbwebArticles } from './bbweb-adapter.mjs';
+import { prepareMediaArticles } from './bbweb-adapter.mjs';
 
 const root = process.cwd();
 const out = join(root, 'dist');
@@ -28,7 +28,7 @@ async function publicArticles(){
   if(!response.ok) throw new Error(`Supabase articles request: ${response.status}, ${await response.text()}`);
   return response.json();
 }
-async function bbwebArticles(){
+async function mediaArticles(){
   // Read *publishable* config from the checked-out main site, never a server key.
   const configPath = join(root, process.env.MEDIA_MAIN_CONFIG_PATH || 'source-main/static-source/lib/supabase.ts');
   const config = await readFile(configPath, 'utf8');
@@ -37,23 +37,23 @@ async function bbwebArticles(){
   if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url || '') || !key || /^(sb_secret_|service_role)/.test(key)) {
     throw new Error('Public Supabase config not available in main website source');
   }
-  const endpoint = new URL(url + '/rest/v1/bbweb_articles');
+  const endpoint = new URL(url + '/rest/v1/media_articles');
   endpoint.searchParams.set('select','id,title,category,read_time,summary,body,cover_image_url,sort_order,status,is_active,published_at,updated_at,created_at,seller_id,author_store_name,author_type,source_urls,image_source_url,image_credit,image_license,image_caption,image_alt,editorial_checked_at,media_original');
   endpoint.searchParams.set('status','eq.published');
   endpoint.searchParams.set('is_active','eq.true');
   endpoint.searchParams.set('order','published_at.desc');
   endpoint.searchParams.set('limit','500');
   const response = await fetch(endpoint, {headers:{apikey:key,Accept:'application/json'},signal:AbortSignal.timeout(20000)});
-  if (!response.ok) throw new Error('Could not load existing editorial data. Supabase HTTP '+response.status);
+  if (!response.ok) throw new Error('Could not load Media Web editorial data. Supabase HTTP '+response.status);
   const rows = await response.json();
   if (!Array.isArray(rows) || rows.length === 500) throw new Error('Editorial data missing or truncated; blocking deployment');
-  const mapped = prepareBbwebArticles(rows);
-  if (mapped.length === 0) throw new Error('No published editorial records available; blocking deployment');
+  const mapped = prepareMediaArticles(rows);
+  if (mapped.length === 0) throw new Error('No published Media Web editorial records available; blocking deployment');
   return mapped;
 }
 let articles;
 let usingDemo = false;
-try { articles = process.env.MEDIA_CONTENT_SOURCE === 'bbweb' ? await bbwebArticles() : await publicArticles(); }
+try { articles = process.env.MEDIA_CONTENT_SOURCE === 'media' ? await mediaArticles() : await publicArticles(); }
 catch (error) { console.error(error.message); throw new Error('Build dibatalkan: data Supabase gagal dimuat. Tidak diam-diam memakai konten demo.'); }
 if (articles === null){
   articles = JSON.parse(await readFile(join(root,'content/articles.json'),'utf8'));
