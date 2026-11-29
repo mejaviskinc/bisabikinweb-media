@@ -176,8 +176,8 @@ if(INDEXABLE&&!usingDemo){
  const recentNews=articles.filter(a=>isIndexableNews(a)&&(Date.now()-Date.parse(a.published_at))<=48*3600*1000).slice(0,1000);
  await write('news-sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">'+recentNews.map(a=>'<url><loc>'+ORIGIN+articleUrl(a)+'</loc><news:news><news:publication><news:name>'+website+'</news:name><news:language>id</news:language></news:publication><news:publication_date>'+new Date(a.published_at).toISOString()+'</news:publication_date><news:title>'+xmlSafe(a.title)+'</news:title></news:news></url>').join('')+'</urlset>');
 }
-// The Media admin edits the same bbweb_articles records as the main CMS.
-const editorConfig = process.env.MEDIA_CONTENT_SOURCE === 'bbweb' ? (() => {
+// The Media admin edits the isolated media_articles table.
+const editorConfig = process.env.MEDIA_CONTENT_SOURCE === 'media' ? (() => {
   return readFile(join(root, process.env.MEDIA_MAIN_CONFIG_PATH || 'source-main/static-source/lib/supabase.ts'), 'utf8')
     .then(source => {
       const url = source.match(/const SUPABASE_URL='([^']+)'/)?.[1] || '';
