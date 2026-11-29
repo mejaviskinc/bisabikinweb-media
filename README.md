@@ -10,7 +10,7 @@ Source V2 untuk **`media.bisabikinweb.site`**. Desain baru, tetapi tetap membaca
 - Build mengambil data publik artikel (`published`, `is_active`) melalui REST dengan public/publishable API key. **Tidak menggunakan service-role key.**
 - Validasi build membatalkan deployment jika Supabase tidak dapat diakses atau data kosong, sehingga situs terakhir yang berhasil di-deploy tetap aman.
 - Dashboard admin **asli** tersedia di `https://media.bisabikinweb.site/admin/`, dengan login akun admin BisaBikinWeb yang terverifikasi. Dashboard dapat mengelola artikel `bbweb_articles` melalui RLS yang sudah ada, tanpa database redaksi kedua.
-- Seluruh halaman Media **`noindex`** selama mencerminkan artikel yang URL kanonisnya masih di situs utama. Tidak membuat sitemap baru agar tidak bersaing dengan URL lama. Indeksasi baru membutuhkan migrasi SEO khusus.
+- Halaman unik Media (beranda, rubrik, redaksi, dan kebijakan) dapat diindeks dan dimasukkan ke sitemap. Artikel mirror dari CMS utama, halaman pencarian, dan reader dinamis tetap `noindex,follow` agar tidak bersaing dengan URL artikel utama. Sitemap tidak memuat URL artikel mirror.
 - Artikel bertipe `Berita Bisnis` muncul di rubrik Bisnis, artikel `Ekspor` di rubrik Ekspor. Artikel demonstrasi tidak dipublikasikan saat mode produksi.
 - Kontak, hak penggunaan foto, dan validitas jurnalistik masing-masing konten tetap harus dikurasi secara editorial.
 
@@ -29,7 +29,7 @@ Tanpa mode produksi, build lokal menampilkan konten demo bertanda jelas `noindex
 MEDIA_CONTENT_SOURCE=bbweb MEDIA_MAIN_CONFIG_PATH=source-main/static-source/lib/supabase.ts MEDIA_INDEXABLE=false npm run build
 ```
 
-**Jangan memakai `MEDIA_INDEXABLE=true` saat konten duplikat.**
+`MEDIA_INDEXABLE=true` hanya mengindeks halaman unik portal. Artikel mirror tetap noindex melalui aturan per halaman.
 
 ## Dashboard Redaksi Media
 
@@ -56,7 +56,7 @@ Dashboard `/admin/` kini menampilkan **Audit Editorial** sebagai pemeriksaan heu
 
 ### Aturan SEO yang dipertahankan
 
-Situs Media masih mirror artikel utama dan **noindex**. Sitemap normal dan `news-sitemap.xml` hanya dibuat jika `MEDIA_INDEXABLE=true` dalam kondisi konten produksi. Jangan mengaktifkannya sebelum kanonikal dan migrasi SEO diselesaikan. Feed RSS bukan bukti kelayakan Google News.
+Situs Media masih mirror artikel utama. Karena itu, beranda, halaman rubrik, redaksi, dan kebijakan yang unik diindeks; halaman artikel mirror, pencarian, dan reader dinamis tetap `noindex,follow`. Sitemap XML hanya memuat halaman unik dan tidak memasukkan artikel mirror. `news-sitemap.xml` tidak dibuat sampai artikel asli dipindahkan dan URL kanonisnya ditetapkan. Feed RSS bukan bukti kelayakan Google News.
 
 ### Batas implementasi
 
