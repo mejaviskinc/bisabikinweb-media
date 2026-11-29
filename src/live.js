@@ -1,4 +1,4 @@
-/* BisaBikinWeb Media: read-only live CMS layer.
+/* Media Web: read-only live CMS layer.
  * Published editorial data is fetched with a publishable key and protected by Supabase RLS.
  * No writes, admin tokens or service keys are used here.
  */
@@ -111,7 +111,7 @@
     root.appendChild(element('p',index===0?'lead-paragraph':'',value));
   }
   function renderReader(a){
-    document.title=a.title+' | BisaBikinWeb Media';
+    document.title=a.title+' | Media Web';
     changeMeta('description',a.excerpt);
     changeMeta('og:title',a.title,'property');
     changeMeta('og:description',a.excerpt,'property');

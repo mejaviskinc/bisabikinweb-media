@@ -1,4 +1,4 @@
-name: Deploy BisaBikinWeb Media V2
+name: Deploy Media Web
 on:
   workflow_dispatch:
   push:
