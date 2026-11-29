@@ -38,7 +38,7 @@ export function normalizeMediaArticle(row) {
     source_urls: Array.isArray(row.source_urls) ? row.source_urls.filter(v => typeof v === 'string') : [],
     media_original: row.media_original === true,
     editorial_checked_at: row.editorial_checked_at || null,
-    author: String(row.author_store_name || 'Tim Editorial BisaBikinWeb').trim(),
+    author: String(row.author_store_name || 'Redaksi Media Web').trim(),
     published_at: row.published_at || row.created_at || null,
     updated_at: row.updated_at || row.published_at || null,
     read_minutes: Number.isFinite(minutes) && minutes > 0 ? minutes : 5,
