@@ -54,7 +54,7 @@
     };
   }
   async function request(query){
-    var path=new URL(cfg.url+'/rest/v1/bbweb_articles');
+    var path=new URL(cfg.url+'/rest/v1/media_articles');
     Object.keys(query).forEach(function(key){path.searchParams.set(key,query[key]);});
     var controller=new AbortController();
     var timeout=setTimeout(function(){controller.abort();},12000);
