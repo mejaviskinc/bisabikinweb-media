@@ -15,3 +15,12 @@
 /* MediaWeb official identity */
 .brand-logo{display:block;width:clamp(190px,22vw,280px);height:auto;object-fit:contain}.brand-logo-footer{width:240px;max-width:100%}.logo{align-items:center;justify-content:center}.footer-brand .logo{align-items:flex-start}
 @media(max-width:640px){.brand-logo{width:clamp(165px,48vw,225px)}.brand-logo-footer{width:210px}}
+
+
+/* MediaWeb wordmark: typography follows the supplied brand reference */
+.site-header .masthead .logo{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;white-space:nowrap;text-decoration:none;line-height:1}
+.site-header .masthead .logo-main{display:flex;align-items:baseline;font-family:"Helvetica Neue",Arial,sans-serif;font-size:clamp(25px,3.25vw,39px);font-weight:300;letter-spacing:.015em;line-height:1}
+.site-header .masthead .logo-media{color:#f5f3eb;font-weight:300}
+.site-header .masthead .logo-web{color:#a6f000;font-weight:600;letter-spacing:-.025em}
+.site-header .masthead .logo-tagline{display:block;color:#c8c9c4;font-family:"Helvetica Neue",Arial,sans-serif;font-size:clamp(7px,.85vw,10px);font-weight:400;letter-spacing:.34em;line-height:1.2}
+@media(max-width:640px){.site-header .masthead .logo-main{font-size:23px}.site-header .masthead .logo-tagline{font-size:6px;letter-spacing:.28em}}
