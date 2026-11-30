@@ -11,7 +11,7 @@ Source V2 untuk **`media.bisabikinweb.site`**. Build produksi membaca tabel `pub
 - `public.bbweb_articles` tetap menjadi CMS artikel utama. Jangan menganggap perubahan status di `bbweb_articles` otomatis mengubah `media_articles`.
 - Validasi build membatalkan deployment jika Supabase tidak dapat diakses atau data kosong, sehingga situs terakhir yang berhasil di-deploy tetap aman.
 - Dashboard admin **asli** tersedia di `https://media.bisabikinweb.site/admin/`, dengan login akun admin BisaBikinWeb yang terverifikasi. Dashboard mengelola `public.media_articles` melalui RLS dan allowlist yang sudah ada; tidak menulis ke `public.bbweb_articles`.
-- Halaman unik Media (beranda, rubrik, redaksi, dan kebijakan) dapat diindeks dan dimasukkan ke sitemap. Artikel mirror dari CMS utama, halaman pencarian, dan reader dinamis tetap `noindex,follow` agar tidak bersaing dengan URL artikel utama. Sitemap tidak memuat URL artikel mirror.
+- Halaman unik Media (beranda, rubrik, redaksi, dan kebijakan) dapat diindeks. Artikel mirror (`media_original=false`), halaman pencarian, dan reader dinamis tetap `noindex,follow` agar tidak bersaing dengan URL artikel utama. Berita original hanya dapat diindeks jika `media_original=true`, status published/active, tanggal terbit valid dan tidak di masa depan, gambar HTTPS tersedia, `source_urls` tidak kosong, serta `editorial_checked_at` terisi. Artikel original yang lolos syarat masuk `sitemap.xml`; yang terbit dalam 48 jam terakhir juga masuk `news-sitemap.xml`.
 - Artikel bertipe `Berita Bisnis` muncul di rubrik Bisnis, artikel `Ekspor` di rubrik Ekspor. Artikel demonstrasi tidak dipublikasikan saat mode produksi.
 - Kontak, hak penggunaan foto, dan validitas jurnalistik masing-masing konten tetap harus dikurasi secara editorial.
 
@@ -57,7 +57,7 @@ Dashboard `/admin/` kini menampilkan **Audit Editorial** sebagai pemeriksaan heu
 
 ### Aturan SEO yang dipertahankan
 
-Situs Media masih mirror artikel utama. Karena itu, beranda, halaman rubrik, redaksi, dan kebijakan yang unik diindeks; halaman artikel mirror, pencarian, dan reader dinamis tetap `noindex,follow`. Sitemap XML hanya memuat halaman unik dan tidak memasukkan artikel mirror. `news-sitemap.xml` tidak dibuat sampai artikel asli dipindahkan dan URL kanonisnya ditetapkan. Feed RSS bukan bukti kelayakan Google News.
+Situs Media memuat artikel mirror dan artikel original yang disetujui. Beranda, halaman rubrik, redaksi, dan kebijakan yang unik dapat diindeks; artikel mirror, pencarian, dan reader dinamis tetap `noindex,follow`. `sitemap.xml` memuat halaman unik serta berita original yang lolos syarat `isIndexableNews`. `news-sitemap.xml` memuat berita original yang memenuhi syarat dan diterbitkan dalam 48 jam terakhir. Keberadaan URL dalam sitemap atau feed RSS bukan bukti indexing maupun penerimaan Google News.
 
 ### Batas implementasi
 
@@ -66,7 +66,7 @@ Belum ada role Editor/Journalist terpisah yang didukung RLS, jadwal publikasi pe
 Kriteria tes tambahan: `npm test` harus memvalidasi policy pages, feed RSS, dan alat audit admin. Deployment produksi tetap dilindungi validasi build serta memakai artikel sungguhan dari CMS utama.
 
 
-### Catatan sinkronisasi CMS (30 November 2026)
+### Catatan sinkronisasi CMS (snapshot historis 30 November 2026, 12:44 WIB)
 
 Audit tabel menunjukkan `media_articles` adalah tabel mirror/editorial terpisah dari `bbweb_articles`. Pada pemeriksaan terakhir terdapat 98 record MediaWeb, 82 published aktif, 16 draft/nonaktif, dan 0 record dengan `media_original=true`. Seluruh 98 ID yang diperiksa juga ada di CMS utama. Karena itu, seluruh artikel mirror tetap `noindex,follow` dan tidak masuk sitemap Media; jangan menandai mirror sebagai publikasi asli. `content/articles.json` berisi sembilan fixture demo untuk tes lokal, bukan sumber produksi.
 
@@ -78,3 +78,13 @@ Portal kontributor tersedia di `/kontributor/` dan modul pengelolaannya ditambah
 Honor per artikel dihitung satu kali berdasarkan tayangan valid pada 30 hari sejak tanggal terbit: 5.000–9.999 = Rp50.000; 10.000–19.999 = Rp75.000; 20.000–49.999 = Rp100.000; 50.000–99.999 = Rp150.000; 100.000+ = Rp250.000. Di bawah 5.000 tidak mendapat honor. Admin wajib memasukkan data tayangan dan URL bukti analitik setelah memeriksa validitasnya. **Belum ada integrasi GA4/penyedia analytics otomatis**, sehingga tidak ada angka views yang diklaim otomatis.
 
 Permintaan pembayaran mengambil seluruh honor berstatus payable; admin memperbarui status dan referensi transfer. Program pembayaran masih berstatus nonaktif secara konfigurasi sampai anggaran bulanan dan jadwal pembayaran ditetapkan. Tidak ada pembayaran otomatis dari sistem. Contributor portal memakai Supabase Auth; role/status dikelola admin dan dibatasi RLS.
+
+### Snapshot editorial terbaru (30 November 2026, 16:58 WIB)
+
+Pemeriksaan ulang Supabase setelah publikasi newsroom menunjukkan 98 record `public.media_articles`, semuanya berstatus published dan aktif. Lima record memiliki `media_original=true`; 93 lainnya adalah artikel mirror. Kelima artikel original memiliki `source_urls`, `editorial_checked_at`, gambar, dan metadata gambar pada CMS. Kelimanya tercantum pada `sitemap.xml` dan `news-sitemap.xml` produksi.
+
+Lima URL original yang diperiksa di Google Search Console masih berstatus **URL is unknown to Google**. Jangan mengklaim sudah terindeks atau diterima Google News hanya karena URL sudah berada dalam sitemap. Deployment MediaWeb run 46392550149 selesai dengan kesimpulan sukses pada 30 November 2026.
+
+Kelima ID original tersebut juga ada pada `public.bbweb_articles`, tetapi semua salinan di CMS utama masih draft/inactive. Pertahankan status tersebut agar berita yang sama tidak diterbitkan ganda pada domain utama.
+
+Catatan visual: lima artikel original saat ini menggunakan aset SVG ilustrasi grafis internal, bukan foto jurnalistik dokumenter. Metadata CMS menyebut karya grafis orisinal dan tidak memakai foto pihak ketiga. Jangan menyebut aset tersebut sebagai foto dokumentasi. Tinjau kembali kesesuaiannya dengan kebijakan gambar berita; jika foto jurnalistik diwajibkan, gunakan foto dengan izin komersial yang dapat dibuktikan atau pertahankan keputusan editorial yang sesuai. Label ilustrasi tidak boleh dihilangkan atau diganti dengan klaim foto.
