@@ -166,7 +166,7 @@ await write('favicon.svg',`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 
   <path fill="#B6FF00" d="M9 41h12l5 12 6-9 6 9 5-12h12l-5 12H39l-7-9-7 9H14z"/>
   <path fill="#080F1D" d="M29 29.5a2.8 2.8 0 0 1 4.2-2.4l9.3 5.4a2.8 2.8 0 0 1 0 4.9l-9.3 5.4a2.8 2.8 0 0 1-4.2-2.4z"/>
 </svg>`);
-await write('robots.txt',`User-agent: *\nAllow: /\nDisallow: /admin/\n${INDEXABLE&&!usingDemo?'Sitemap: '+ORIGIN+'/sitemap.xml\nSitemap: '+ORIGIN+'/news-sitemap.xml\n':''}`);
+await write('robots.txt',`User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /kontributor/\n${INDEXABLE&&!usingDemo?'Sitemap: '+ORIGIN+'/sitemap.xml\nSitemap: '+ORIGIN+'/news-sitemap.xml\n':''}`);
 if (adsenseClientId) await write('ads.txt', `google.com, ${adsenseClientId.replace(/^ca-/,'')}, DIRECT, f08c47fec0942fa0\\n`);
 await write('CNAME','media.bisabikinweb.site\n');
 await write('.nojekyll','');
