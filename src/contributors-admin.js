@@ -14,6 +14,10 @@ async function publishSubmission(s){
   const author=profiles.find(p=>p.user_id===s.contributor_id);
   const published=new Date().toISOString();
   const body=String(s.body||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  if(body.join(' ').split(/\s+/).filter(Boolean).length<120)throw Error('Naskah minimal 120 kata sebelum diterbitkan.');
+  if(!/^https:\/\//i.test(s.image_url||''))throw Error('URL gambar HTTPS wajib diisi.');
+  if(!String(s.image_credit||'').trim()||!String(s.image_license||'').trim())throw Error('Kredit dan lisensi/hak penggunaan gambar wajib diverifikasi.');
+  if(!Array.isArray(s.source_urls)||!s.source_urls.length||s.source_urls.some(x=>!/^https:\/\//i.test(x)))throw Error('Minimal satu sumber berita HTTPS wajib dicantumkan.');
   const article={id:s.slug,title:s.title,category:'Berita '+s.category,read_time:'5 menit',summary:s.summary,body,cover_image_url:s.image_url||'',status:'published',is_active:true,sort_order:100,published_at:published,author_store_name:author?.display_name||'Kontributor Media Web',author_type:'editorial',source_urls:s.source_urls||[],image_source_url:s.image_url||'',image_credit:s.image_credit||'',image_license:s.image_license||'',image_caption:s.image_credit||'',image_alt:s.title,editorial_checked_at:published,media_original:true};
   await req('/rest/v1/media_articles',{method:'POST',body:article,prefer:'return=representation'});
   await req('/rest/v1/media_contributor_submissions?id=eq.'+s.id,{method:'PATCH',body:{status:'published',linked_article_id:s.slug,reviewed_at:published}});
