@@ -96,3 +96,11 @@ Catatan visual: lima artikel original saat ini menggunakan aset SVG ilustrasi gr
 - Simpan nama fotografer, platform, URL halaman sumber, serta keterangan lisensi pada metadata gambar CMS. Pexels mengizinkan penggunaan foto untuk situs dan penggunaan komersial berdasarkan Pexels License; atribusi tidak diwajibkan, tetapi tetap dicantumkan sebagai praktik editorial.
 - Foto berita yang mengklaim merekam peristiwa spesifik harus memiliki bukti hak penggunaan yang sesuai. Foto agensi berita tidak boleh diunduh atau digunakan ulang hanya karena dapat dilihat di halaman publik.
 - Audit CMS 30 November 2026 menemukan empat artikel terbit tanpa cover. Keempatnya telah diberi foto nyata dari Pexels, metadata kredit, URL sumber, dan label ilustrasi yang sesuai. Foto rapat pada artikel APEC secara eksplisit bukan dokumentasi KTT APEC.
+
+### Audit foto editorial 30 November 2026
+
+- Sumber produksi website adalah tabel `media_articles`: 98 artikel terbit aktif, 0 tanpa cover.
+- Seluruh 10 cover yang sebelumnya secara eksplisit dikreditkan sebagai gambar AI pada tabel produksi telah diganti dengan foto stok nyata dari Pexels. Setiap foto baru diberi kredit fotografer, tautan halaman sumber, alt text, dan caption yang menyatakan konteks ilustrasi, bukan dokumentasi kejadian.
+- Tabel editorial pendamping `bbweb_articles`: 87 artikel terbit dan 14 draft; semuanya kini memiliki cover. Seluruh 14 draft memakai foto stok nyata Pexels dengan sumber dan kredit; 9 artikel terbit yang sebelumnya berlabel gambar AI juga telah diganti dengan foto nyata.
+- Foto stok tidak boleh disamarkan sebagai dokumentasi peristiwa tertentu. Untuk berita yang memerlukan foto pejabat, lokasi, atau kejadian spesifik, gunakan foto dokumentasi resmi yang hak penggunaannya jelas; jika tidak tersedia, gunakan foto konteks berlabel **Foto ilustrasi**.
+- Jangan membuat atau mempublikasikan cover AI untuk berita. Prioritaskan foto asli dari sumber resmi berlisensi atau foto stok nyata dengan kredit dan tautan sumber.
