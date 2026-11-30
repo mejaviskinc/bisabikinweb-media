@@ -69,3 +69,12 @@ Kriteria tes tambahan: `npm test` harus memvalidasi policy pages, feed RSS, dan 
 ### Catatan sinkronisasi CMS (30 November 2026)
 
 Audit tabel menunjukkan `media_articles` adalah tabel mirror/editorial terpisah dari `bbweb_articles`. Pada pemeriksaan terakhir terdapat 98 record MediaWeb, 82 published aktif, 16 draft/nonaktif, dan 0 record dengan `media_original=true`. Seluruh 98 ID yang diperiksa juga ada di CMS utama. Karena itu, seluruh artikel mirror tetap `noindex,follow` dan tidak masuk sitemap Media; jangan menandai mirror sebagai publikasi asli. `content/articles.json` berisi sembilan fixture demo untuk tes lokal, bukan sumber produksi.
+
+
+## Program Kontributor Media Web (30 November 2026)
+
+Portal kontributor tersedia di `/kontributor/` dan modul pengelolaannya ditambahkan ke dashboard admin. Skema database memakai tabel terpisah dengan RLS: profil, naskah, snapshot tayangan terverifikasi, honor, permintaan pembayaran, notifikasi, dan log aktivitas. Akun baru berstatus pending dan harus diaktifkan admin sebelum dapat mengirim naskah.
+
+Honor per artikel dihitung satu kali berdasarkan tayangan valid pada 30 hari sejak tanggal terbit: 5.000–9.999 = Rp50.000; 10.000–19.999 = Rp75.000; 20.000–49.999 = Rp100.000; 50.000–99.999 = Rp150.000; 100.000+ = Rp250.000. Di bawah 5.000 tidak mendapat honor. Admin wajib memasukkan data tayangan dan URL bukti analitik setelah memeriksa validitasnya. **Belum ada integrasi GA4/penyedia analytics otomatis**, sehingga tidak ada angka views yang diklaim otomatis.
+
+Permintaan pembayaran mengambil seluruh honor berstatus payable; admin memperbarui status dan referensi transfer. Program pembayaran masih berstatus nonaktif secara konfigurasi sampai anggaran bulanan dan jadwal pembayaran ditetapkan. Tidak ada pembayaran otomatis dari sistem. Contributor portal memakai Supabase Auth; role/status dikelola admin dan dibatasi RLS.
