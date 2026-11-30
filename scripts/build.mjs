@@ -190,6 +190,9 @@ const editorConfig = process.env.MEDIA_CONTENT_SOURCE === 'media' ? (() => {
 })() : Promise.resolve({url:supabaseUrl,publishableKey:supabaseKey});
 await write('admin/index.html', await readFile(join(root,'src/admin.html'),'utf8'));
 await write('admin/admin.js', await readFile(join(root,'src/admin.js'),'utf8'));
+await write('admin/contributors.js', await readFile(join(root,'src/contributors-admin.js'),'utf8'));
+await write('kontributor/index.html', await readFile(join(root,'src/contributor.html'),'utf8'));
+await write('kontributor/contributor.js', await readFile(join(root,'src/contributor.js'),'utf8'));
 const publicCmsConfig=await editorConfig;
 await write('admin/config.js', 'window.MEDIA_SUPABASE_CONFIG = '+jsonSafe(publicCmsConfig)+';');
 await write('live-config.js', 'window.MEDIA_SUPABASE_CONFIG = '+jsonSafe(publicCmsConfig)+';');
