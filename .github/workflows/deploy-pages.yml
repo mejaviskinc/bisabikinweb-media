@@ -47,6 +47,9 @@ jobs:
           test -f dist/index.html
           test -f dist/CNAME
           test -f dist/admin/index.html
+          test -f dist/kontributor/index.html
+          test -s dist/kontributor/contributor.js
+          grep -q 'noindex,nofollow' dist/kontributor/index.html
           test -f dist/sitemap.xml
           test -f dist/news-sitemap.xml
           test -s dist/assets/mediaweb-wordmark.svg
