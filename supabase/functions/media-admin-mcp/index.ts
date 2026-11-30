@@ -75,7 +75,7 @@ async function callTool(name: string, args: Record<string, any>, db: any) {
     return [...new Set((data ?? []).map((x:any) => x.category).filter(Boolean))].sort();
   }
   if (name === "media_create_article") {
-    const row = {
+    const row: Record<string, any> = {
       id: crypto.randomUUID(), title: String(args.title).trim(), category: String(args.category).trim(),
       read_time: String(args.read_time || "4 menit"), summary: String(args.summary).trim(), body: args.body,
       cover_image_url: String(args.cover_image_url || ""), source_urls: args.source_urls,
