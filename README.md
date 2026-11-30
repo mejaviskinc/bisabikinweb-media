@@ -88,3 +88,11 @@ Lima URL original yang diperiksa di Google Search Console masih berstatus **URL 
 Kelima ID original tersebut juga ada pada `public.bbweb_articles`, tetapi semua salinan di CMS utama masih draft/inactive. Pertahankan status tersebut agar berita yang sama tidak diterbitkan ganda pada domain utama.
 
 Catatan visual: lima artikel original saat ini menggunakan aset SVG ilustrasi grafis internal, bukan foto jurnalistik dokumenter. Metadata CMS menyebut karya grafis orisinal dan tidak memakai foto pihak ketiga. Jangan menyebut aset tersebut sebagai foto dokumentasi. Tinjau kembali kesesuaiannya dengan kebijakan gambar berita; jika foto jurnalistik diwajibkan, gunakan foto dengan izin komersial yang dapat dibuktikan atau pertahankan keputusan editorial yang sesuai. Label ilustrasi tidak boleh dihilangkan atau diganti dengan klaim foto.
+
+### Standar foto artikel (30 November 2026)
+
+- Artikel yang tidak memiliki dokumentasi peristiwa harus memakai foto stok nyata berlisensi yang sesuai, bukan gambar generatif yang disajikan sebagai foto jurnalistik.
+- Foto stok yang menggambarkan konteks umum wajib diberi label **Foto ilustrasi** pada kredit/caption dan tidak boleh memberi kesan sebagai dokumentasi peristiwa tertentu.
+- Simpan nama fotografer, platform, URL halaman sumber, serta keterangan lisensi pada metadata gambar CMS. Pexels mengizinkan penggunaan foto untuk situs dan penggunaan komersial berdasarkan Pexels License; atribusi tidak diwajibkan, tetapi tetap dicantumkan sebagai praktik editorial.
+- Foto berita yang mengklaim merekam peristiwa spesifik harus memiliki bukti hak penggunaan yang sesuai. Foto agensi berita tidak boleh diunduh atau digunakan ulang hanya karena dapat dilihat di halaman publik.
+- Audit CMS 30 November 2026 menemukan empat artikel terbit tanpa cover. Keempatnya telah diberi foto nyata dari Pexels, metadata kredit, URL sumber, dan label ilustrasi yang sesuai. Foto rapat pada artikel APEC secara eksplisit bukan dokumentasi KTT APEC.
