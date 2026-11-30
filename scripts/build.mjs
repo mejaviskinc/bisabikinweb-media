@@ -1,6 +1,7 @@
 import { readFile, writeFile, mkdir, cp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { prepareMediaArticles } from './bbweb-adapter.mjs';
+import { isCompliantNewsImage } from './editorial-image-policy.mjs';
 
 const root = process.cwd();
 const out = join(root, 'dist');
@@ -19,7 +20,7 @@ const date = d => d && !Number.isNaN(Date.parse(d)) ? new Intl.DateTimeFormat('i
 const jsonSafe = obj => JSON.stringify(obj).replace(/</g,'\\u003c');
 const articleUrl = a => `/artikel/${encodeURIComponent(a.slug)}/`;
 const categoryUrl = c => `/kategori/${slugify(c)}/`;
-const isIndexableNews = a => INDEXABLE && !usingDemo && a.media_original === true && a.content_type === 'news' && a.published_at && Number.isFinite(Date.parse(a.published_at)) && Date.parse(a.published_at) <= Date.now() && !!a.image && Array.isArray(a.source_urls) && a.source_urls.length > 0 && !!a.editorial_checked_at;
+const isIndexableNews = a => INDEXABLE && !usingDemo && a.media_original === true && a.content_type === 'news' && a.published_at && Number.isFinite(Date.parse(a.published_at)) && Date.parse(a.published_at) <= Date.now() && isCompliantNewsImage(a) && Array.isArray(a.source_urls) && a.source_urls.length > 0 && !!a.editorial_checked_at;
 
 async function publicArticles(){
   if (!supabaseUrl || !supabaseKey) return null;

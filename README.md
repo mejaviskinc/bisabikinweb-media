@@ -104,3 +104,13 @@ Catatan visual: lima artikel original saat ini menggunakan aset SVG ilustrasi gr
 - Tabel editorial pendamping `bbweb_articles`: 87 artikel terbit dan 14 draft; semuanya kini memiliki cover. Seluruh 14 draft memakai foto stok nyata Pexels dengan sumber dan kredit; 9 artikel terbit yang sebelumnya berlabel gambar AI juga telah diganti dengan foto nyata.
 - Foto stok tidak boleh disamarkan sebagai dokumentasi peristiwa tertentu. Untuk berita yang memerlukan foto pejabat, lokasi, atau kejadian spesifik, gunakan foto dokumentasi resmi yang hak penggunaannya jelas; jika tidak tersedia, gunakan foto konteks berlabel **Foto ilustrasi**.
 - Jangan membuat atau mempublikasikan cover AI untuk berita. Prioritaskan foto asli dari sumber resmi berlisensi atau foto stok nyata dengan kredit dan tautan sumber.
+
+
+### Gerbang visual untuk indexing berita (30 November 2026)
+
+- Status `media_original=true` menandai orisinalitas editorial, tetapi tidak otomatis meloloskan gambar untuk indeks.
+- Berita yang dapat diindeks harus memakai WebP dengan alt text, caption, kredit, URL sumber, dan bukti hak penggunaan yang jelas.
+- Foto dokumentasi harus secara eksplisit ditandai sebagai foto dokumentasi pada alt dan caption serta memiliki izin tertulis atau lisensi editorial yang sesuai.
+- Pengecualian ilustrasi AI hanya berlaku bila foto dokumentasi berizin tidak tersedia dan redaksi memilih pengecualian secara sadar. Alt dan caption wajib diawali **Ilustrasi AI — bukan dokumentasi peristiwa**, dengan metadata kredit dan hak penggunaan internal yang jelas.
+- Foto stok konteks umum, grafik SVG, dan ilustrasi tanpa label tersebut tidak memenuhi gerbang visual berita. Halaman tetap dapat dibaca, tetapi harus `noindex,follow` dan dikeluarkan dari `sitemap.xml` serta `news-sitemap.xml` sampai visualnya lolos QA.
+- Gerbang visual ini terpisah dari status orisinalitas konten; artikel original tidak diubah menjadi mirror hanya karena gambarnya belum memenuhi syarat.
