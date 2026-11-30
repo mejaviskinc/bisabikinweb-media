@@ -114,3 +114,12 @@ Catatan visual: lima artikel original saat ini menggunakan aset SVG ilustrasi gr
 - Pengecualian ilustrasi AI hanya berlaku bila foto dokumentasi berizin tidak tersedia dan redaksi memilih pengecualian secara sadar. Alt dan caption wajib diawali **Ilustrasi AI — bukan dokumentasi peristiwa**, dengan metadata kredit dan hak penggunaan internal yang jelas.
 - Foto stok konteks umum, grafik SVG, dan ilustrasi tanpa label tersebut tidak memenuhi gerbang visual berita. Halaman tetap dapat dibaca, tetapi harus `noindex,follow` dan dikeluarkan dari `sitemap.xml` serta `news-sitemap.xml` sampai visualnya lolos QA.
 - Gerbang visual ini terpisah dari status orisinalitas konten; artikel original tidak diubah menjadi mirror hanya karena gambarnya belum memenuhi syarat.
+
+
+### QA gate applied — 30 November 2026, 18:36 WIB
+
+- Audit menemukan bahwa kelima artikel original yang sebelumnya published memakai aset SVG ilustrasi grafis internal. Aset tersebut bukan foto dokumentasi dan tidak memenuhi pengecualian ilustrasi AI berlabel.
+- Kelima record tetap ditandai `media_original=true`, tetapi status publikasinya dikembalikan menjadi `draft` dan `is_active=false` sampai visual berizin lolos QA.
+- Snapshot setelah perubahan CMS: 98 record total, 93 published aktif (mirror), 5 draft/nonaktif (original), 0 original published.
+- Seluruh mirror tetap `noindex,follow`. Kelima artikel original yang ditahan juga tidak muncul pada halaman publik atau sitemap karena belum published.
+- Jangan mengaktifkan ulang kelima artikel hanya untuk mengejar sitemap. Minta foto dokumentasi berizin yang relevan; gunakan pengecualian ilustrasi AI hanya bila disetujui editor dan label wajib ada pada alt serta caption.
