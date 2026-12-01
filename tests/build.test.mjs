@@ -85,7 +85,7 @@ test('production renderer includes published mirror articles but keeps their pag
  assert.doesNotMatch(build,/media_original','eq\\.true'/);
  assert.match(build,/isIndexableOriginal/);
  assert.match(build,/BlogPosting/);
- assert.match(adapter,/r\\?\\.status === 'published'/);
+ assert.match(adapter,/r\?\.status === 'published'/);
  assert.match(live,/a\.media_original===true/);
  assert.match(live,/media_original:'eq\.true'/);
  assert.match(live,/parseBody\(a\.body\)/);
