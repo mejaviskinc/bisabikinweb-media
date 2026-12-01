@@ -47,6 +47,24 @@ jobs:
           test -f dist/index.html
           test -f dist/CNAME
           test -f dist/admin/index.html
+          test -s dist/admin/admin.js
+          test -s dist/admin/config.js
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const html = fs.readFileSync('dist/admin/index.html', 'utf8');
+          const js = fs.readFileSync('dist/admin/admin.js', 'utf8');
+          const configText = fs.readFileSync('dist/admin/config.js', 'utf8');
+          const match = configText.match(/window\\.MEDIA_SUPABASE_CONFIG = (\\{.*\\});/);
+          if (!match) throw new Error('Admin Supabase config was not generated');
+          const config = JSON.parse(match[1]);
+          if (!/^https:\\/\\/[a-z0-9-]+\\.supabase\\.co$/.test(config.url || '')) throw new Error('Admin Supabase URL is invalid');
+          if (!/^sb_publishable_/.test(config.publishableKey || '')) throw new Error('Admin must use a Supabase publishable key');
+          if (/sb_secret_|service_role/i.test(configText)) throw new Error('Secret/service role key must never be shipped to the browser');
+          for (const asset of ['/admin/config.js','/admin/admin.js','/admin/contributors.js']) {
+            if (!html.includes('src="' + asset + '"')) throw new Error('Missing admin asset reference: ' + asset);
+          }
+          if (!js.includes('async function checkConnection()')) throw new Error('CMS connection diagnostic missing from production artifact');
+          NODE
           test -f dist/kontributor/index.html
           test -s dist/kontributor/contributor.js
           grep -q 'noindex,nofollow' dist/kontributor/index.html
