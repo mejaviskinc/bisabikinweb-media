@@ -90,3 +90,8 @@ test('production renderer includes published mirror articles but keeps their pag
  assert.match(live,/media_original:'eq\.true'/);
  assert.match(live,/parseBody\(a\.body\)/);
 });
+
+
+test('original editorial WebP assets are copied into the static site output', async () => {
+  await access(join(root,'dist/images/editorial/whatsapp-business-auto-reply-meta-business-agent-2026.webp'));
+});
