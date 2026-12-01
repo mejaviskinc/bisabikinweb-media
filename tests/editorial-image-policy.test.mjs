@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { isCompliantNewsImage } from '../scripts/editorial-image-policy.mjs';
 
 const licensedDocumentaryPhoto = {
+  id: 'licensed-documentary-photo',
   image: 'https://cdn.example.org/news/event-photo.webp',
   image_alt: 'Foto dokumentasi peristiwa penyerahan hasil ekspor di pelabuhan.',
   image_caption: 'Foto dokumentasi peristiwa penyerahan hasil ekspor di pelabuhan.',
@@ -35,8 +36,9 @@ test('SVG editorial graphics are not eligible for indexable news', () => {
   }), false);
 });
 
-test('AI exception requires exact transparent labeling in both alt and caption', () => {
+test('AI exception is blocked unless the article ID is explicitly owner-approved in code', () => {
   const ai = {
+    id: 'not-owner-approved-news',
     image: 'https://media.example.org/news/illustration.webp',
     image_alt: 'Ilustrasi AI — bukan dokumentasi peristiwa: visualisasi pelabuhan.',
     image_caption: 'Ilustrasi AI — bukan dokumentasi peristiwa. Visualisasi umum untuk konteks berita.',
@@ -44,7 +46,7 @@ test('AI exception requires exact transparent labeling in both alt and caption',
     image_license: 'Ilustrasi AI orisinal; dibuat internal; bukan foto pihak ketiga.',
     image_source_url: 'https://media.example.org/news/illustration.webp'
   };
-  assert.equal(isCompliantNewsImage(ai), true);
+  assert.equal(isCompliantNewsImage(ai), false);
   assert.equal(isCompliantNewsImage({...ai,image_caption:'Ilustrasi editorial orisinal.'}), false);
   assert.equal(isCompliantNewsImage({...ai,image_alt:'Visualisasi pelabuhan.'}), false);
 });
