@@ -41,14 +41,20 @@
     try {var url=new URL(value);return url.protocol==='https:'?url.href:'';}catch(e){return '';}
   }
   function valid(a){
-    return !!(a&&/^[a-z0-9][a-z0-9_-]{3,159}$/.test(a.id||'')&&a.title&&a.status==='published'&&a.is_active===true&&!a.seller_id&&a.author_type!=='seller'&&(!a.published_at||Date.parse(a.published_at)<=Date.now()));
+    return !!(a&&/^[a-z0-9][a-z0-9_-]{3,159}$/.test(a.id||'')&&a.title&&a.status==='published'&&a.is_active===true&&a.media_original===true&&!a.seller_id&&a.author_type!=='seller'&&a.published_at&&Number.isFinite(Date.parse(a.published_at))&&Date.parse(a.published_at)<=Date.now());
+  }
+  function parseBody(value){
+    if(Array.isArray(value))return value.map(function(p){return String(p||'').trim();}).filter(Boolean);
+    var raw=String(value||'').trim();if(!raw)return [];
+    try{var parsed=JSON.parse(raw);if(Array.isArray(parsed))return parsed.map(function(p){return String(p||'').trim();}).filter(Boolean);}catch(e){}
+    return raw.split(/\n\s*\n/).map(function(p){return p.trim();}).filter(Boolean);
   }
   function normalize(a){
     return {
       id:a.id,title:a.title,category:category(a.category),excerpt:a.summary||'',
       image:safeImage(a.cover_image_url),published_at:a.published_at||'',updated_at:a.updated_at||'',
       author:a.author_store_name||'Redaksi BisaBikinWeb',
-      body:Array.isArray(a.body)?a.body.map(String):[],read:a.read_time||'5 menit',
+      body:parseBody(a.body),read:a.read_time||'5 menit',
       image_alt:a.image_alt||'',image_caption:a.image_caption||'',image_credit:a.image_credit||'',image_license:a.image_license||'',image_source_url:a.image_source_url||'',source_urls:Array.isArray(a.source_urls)?a.source_urls:[],
       url:'/baca/?slug='+encodeURIComponent(a.id)
     };
@@ -66,7 +72,7 @@
       return data.filter(valid).map(normalize);
     }finally{clearTimeout(timeout);}
   }
-  var fields='id,title,category,summary,body,read_time,cover_image_url,published_at,updated_at,author_store_name,author_type,seller_id,status,is_active,source_urls,image_source_url,image_credit,image_license,image_caption,image_alt';
+  var fields='id,title,category,summary,body,read_time,cover_image_url,published_at,updated_at,author_store_name,author_type,seller_id,status,is_active,media_original,source_urls,image_source_url,image_credit,image_license,image_caption,image_alt';
   function img(a){
     var link=safeImage(a.image);
     if(!link)return element('div','story-img image-placeholder','MEDIA');
@@ -151,11 +157,11 @@
   if(wantsReader){
     var slug=new URLSearchParams(location.search).get('slug')||'';
     if(!/^[a-z0-9][a-z0-9_-]{3,159}$/.test(slug)){showError('Alamat artikel tidak valid.');return;}
-    request({select:fields,id:'eq.'+slug,status:'eq.published',is_active:'eq.true',seller_id:'is.null',limit:'1'})
+    request({select:fields,id:'eq.'+slug,status:'eq.published',is_active:'eq.true',media_original:'eq.true',seller_id:'is.null',limit:'1'})
       .then(function(items){if(items[0])renderReader(items[0]);else showError('Artikel belum terbit atau tidak ditemukan.');})
       .catch(function(){showError('Artikel belum dapat dimuat. Periksa koneksi dan coba lagi.');});
   }else{
-    request({select:fields,status:'eq.published',is_active:'eq.true',seller_id:'is.null',order:'published_at.desc',limit:'200'})
+    request({select:fields,status:'eq.published',is_active:'eq.true',media_original:'eq.true',seller_id:'is.null',order:'published_at.desc',limit:'200'})
       .then(function(items){
         if(page==='/cari')window.dispatchEvent(new CustomEvent('bbmedia:livearticles',{detail:items.map(function(a){return {title:a.title,slug:a.id,category:a.category,excerpt:a.excerpt,href:a.url,image:a.image,image_alt:'Gambar artikel '+a.title,demo:false,published_at:a.published_at};})}));
         else renderLiveSection(items);
