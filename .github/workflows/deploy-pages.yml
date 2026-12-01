@@ -62,10 +62,11 @@ jobs:
           import fs from 'node:fs';
           const status = JSON.parse(fs.readFileSync('dist/editorial-status.json', 'utf8'));
           if (status.content_source !== 'media') throw new Error('Production build did not use Media CMS');
-          if (status.mirror_filter_applied !== true || status.mirror_articles_included !== 0) throw new Error('Mirror records entered the Media package');
+          if (status.mirror_filter_applied !== false) throw new Error('Mirror exclusion flag must remain disabled');
+          if (status.published_articles !== status.published_original_articles + status.mirror_articles_included) throw new Error('Published article manifest totals do not match');
           const root = 'dist/artikel';
           const slugs = fs.existsSync(root) ? fs.readdirSync(root, {withFileTypes:true}).filter(x => x.isDirectory()).map(x => x.name) : [];
-          if (slugs.length !== status.published_original_articles) throw new Error('Published original route count does not match manifest');
+          if (slugs.length !== status.published_articles) throw new Error('Published route count does not match manifest');
           const sitemap = fs.readFileSync('dist/sitemap.xml', 'utf8');
           for (const slug of status.indexable_original_slugs) if (!sitemap.includes('/artikel/' + slug + '/')) throw new Error('Indexable original missing from sitemap: ' + slug);
           for (const slug of status.non_indexable_original_slugs) {
