@@ -68,3 +68,12 @@ test('admin links published records to the instant CMS reader',async()=>{
 });
 
 test('demo pages stay noindex while production indexing is gated on real CMS data',async()=>{ const home=await read('index.html'); const category=await read('kategori/teknologi/index.html'); const article=await read('artikel/arah-ai-dalam-bisnis/index.html'); const search=await read('cari/index.html'); const robots=await read('robots.txt'); for(const html of [home,category,article,search]) assert.match(html,/noindex,nofollow/); assert.doesNotMatch(robots,/Sitemap:/); await assert.rejects(access(join(root,'dist/sitemap.xml'))); const source=await readFile(join(root,'scripts/build.mjs'),'utf8'); assert.match(source,/indexable=INDEXABLE&&!usingDemo/); assert.match(source,/indexable:INDEXABLE&&!usingDemo&&list\.length>0/); assert.match(source,/if\(INDEXABLE&&!usingDemo\)/); assert.match(source,/indexable:false/); assert.match(source,/media_original === true/); assert.match(source,/isCompliantNewsImage\(a\)/); assert.match(source,/news-sitemap\.xml/); });
+
+test('production manifest is present and demo build never claims original or mirror publication',async()=>{
+ const status=JSON.parse(await read('editorial-status.json'));
+ assert.equal(status.content_source,'demo');
+ assert.equal(status.published_original_articles,0);
+ assert.equal(status.indexable_original_articles,0);
+ assert.equal(status.mirror_articles_included,0);
+ assert.equal(status.mirror_filter_applied,false);
+});
