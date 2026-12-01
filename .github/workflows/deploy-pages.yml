@@ -55,9 +55,25 @@ jobs:
           test -s dist/assets/mediaweb-wordmark.svg
           grep -q 'MEDIAWEB' dist/assets/mediaweb-wordmark.svg
           grep -q 'index,follow,max-image-preview:large' dist/index.html
-          grep -q 'noindex,follow' dist/artikel/*/index.html
+          test -f dist/redaksi/index.html
+          test -s dist/editorial-status.json
           ! grep -q 'Konten demonstrasi' dist/index.html
-          test "$(find dist/artikel -mindepth 1 -maxdepth 1 -type d | wc -l)" -gt 0
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const status = JSON.parse(fs.readFileSync('dist/editorial-status.json', 'utf8'));
+          if (status.content_source !== 'media') throw new Error('Production build did not use Media CMS');
+          if (status.mirror_filter_applied !== true || status.mirror_articles_included !== 0) throw new Error('Mirror records entered the Media package');
+          const root = 'dist/artikel';
+          const slugs = fs.existsSync(root) ? fs.readdirSync(root, {withFileTypes:true}).filter(x => x.isDirectory()).map(x => x.name) : [];
+          if (slugs.length !== status.published_original_articles) throw new Error('Published original route count does not match manifest');
+          const sitemap = fs.readFileSync('dist/sitemap.xml', 'utf8');
+          for (const slug of status.indexable_original_slugs) if (!sitemap.includes('/artikel/' + slug + '/')) throw new Error('Indexable original missing from sitemap: ' + slug);
+          for (const slug of status.non_indexable_original_slugs) {
+            if (sitemap.includes('/artikel/' + slug + '/')) throw new Error('Non-indexable original leaked into sitemap: ' + slug);
+            const html = fs.readFileSync(root + '/' + slug + '/index.html', 'utf8');
+            if (!/name="robots" content="noindex,follow"/.test(html)) throw new Error('Non-indexable original missing noindex: ' + slug);
+          }
+          NODE
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
