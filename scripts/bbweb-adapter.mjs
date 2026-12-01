@@ -66,8 +66,7 @@ export function prepareMediaArticles(rows) {
   const seen = new Set();
   return rows.filter(r => {
     const published = Date.parse(r?.published_at || r?.created_at || '');
-    return r?.media_original === true
-      && r?.status === 'published'
+    return r?.status === 'published'
       && r.is_active === true
       && !r.seller_id
       && r.author_type !== 'seller'
