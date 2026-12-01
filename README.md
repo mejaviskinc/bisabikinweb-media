@@ -7,9 +7,9 @@ Source V2 untuk **`media.bisabikinweb.site`**. Build produksi membaca tabel `pub
 - Homepage editorial, kategori, halaman artikel, pencarian, mode gelap, halaman redaksi, mobile layout.
 - GitHub Pages build per jam dan pada setiap push ke `main`, serta manual melalui Actions.
 - GitHub Action mengambil source Media sendiri **dan** file konfigurasi publishable dari repository `mejaviskinc/bisabikinweb` secara read-only.
-- Build produksi (`MEDIA_CONTENT_SOURCE=media`) membaca `public.media_articles` dengan filter `status=published`; hanya memakai public/publishable API key, bukan service-role key.
+- Build produksi (`MEDIA_CONTENT_SOURCE=media`) membaca `public.media_articles` dengan filter `media_original=true`, `status=published`, dan `is_active=true`; hanya memakai public/publishable API key, bukan service-role key. Baris mirror tidak pernah menjadi fallback.
 - `public.bbweb_articles` tetap menjadi CMS artikel utama. Jangan menganggap perubahan status di `bbweb_articles` otomatis mengubah `media_articles`.
-- Validasi build membatalkan deployment jika Supabase tidak dapat diakses atau data kosong, sehingga situs terakhir yang berhasil di-deploy tetap aman.
+- Validasi build membatalkan deployment jika Supabase tidak dapat diakses atau responsnya tidak valid. Nol artikel original yang sudah terbit adalah keadaan editorial yang sah: portal tetap dibangun tanpa artikel mirror dan tanpa URL artikel palsu.
 - Dashboard admin **asli** tersedia di `https://media.bisabikinweb.site/admin/`, dengan login akun admin BisaBikinWeb yang terverifikasi. Dashboard mengelola `public.media_articles` melalui RLS dan allowlist yang sudah ada; tidak menulis ke `public.bbweb_articles`.
 - Halaman unik Media (beranda, rubrik, redaksi, dan kebijakan) dapat diindeks. Artikel mirror (`media_original=false`), halaman pencarian, dan reader dinamis tetap `noindex,follow` agar tidak bersaing dengan URL artikel utama. Berita original hanya dapat diindeks jika `media_original=true`, status published/active, tanggal terbit valid dan tidak di masa depan, gambar HTTPS tersedia, `source_urls` tidak kosong, serta `editorial_checked_at` terisi. Artikel original yang lolos syarat masuk `sitemap.xml`; yang terbit dalam 48 jam terakhir juga masuk `news-sitemap.xml`.
 - Artikel bertipe `Berita Bisnis` muncul di rubrik Bisnis, artikel `Ekspor` di rubrik Ekspor. Artikel demonstrasi tidak dipublikasikan saat mode produksi.
@@ -123,3 +123,11 @@ Catatan visual: lima artikel original saat ini menggunakan aset SVG ilustrasi gr
 - Snapshot setelah perubahan CMS: 98 record total, 93 published aktif (mirror), 5 draft/nonaktif (original), 0 original published.
 - Seluruh mirror tetap `noindex,follow`. Kelima artikel original yang ditahan juga tidak muncul pada halaman publik atau sitemap karena belum published.
 - Jangan mengaktifkan ulang kelima artikel hanya untuk mengejar sitemap. Minta foto dokumentasi berizin yang relevan; gunakan pengecualian ilustrasi AI hanya bila disetujui editor dan label wajib ada pada alt serta caption.
+
+### Audit CMS dan renderer original (1 Desember 2026, 16:53 WIB)
+
+Pemeriksaan read-only pada project Supabase menemukan 98 baris di tabel media_articles: 93 mirror (media_original=false) berstatus published/aktif dan lima artikel original (media_original=true) masih draft/nonaktif. Build produksi wajib memfilter media_original=true sebelum membuat halaman, feed, pencarian, arsip, atau sitemap. Tidak satu pun dari lima draft boleh diterbitkan otomatis.
+
+Kelima naskah original memiliki 425–662 kata substantif dan 9–16 paragraf substantif, tetapi cover saat audit masih berupa SVG grafis, bukan WebP 16:9 yang memenuhi gerbang foto jurnalistik. Status draft dipertahankan. Renderer menerima nol artikel original published sebagai keadaan valid, mengecualikan seluruh mirror, dan tidak mengarang konten untuk mengisi beranda.
+
+Kolom body pada lima record original tersimpan sebagai string JSON yang berisi array Markdown. Adapter produksi wajib mem-parse string tersebut menjadi blok teks agar heading, paragraf, dan daftar tidak tampil sebagai teks JSON mentah.
