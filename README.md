@@ -7,7 +7,7 @@ Source V2 untuk **`media.bisabikinweb.site`**. Build produksi membaca tabel `pub
 - Homepage editorial, kategori, halaman artikel, pencarian, mode gelap, halaman redaksi, mobile layout.
 - GitHub Pages build per jam dan pada setiap push ke `main`, serta manual melalui Actions.
 - GitHub Action mengambil source Media sendiri **dan** file konfigurasi publishable dari repository `mejaviskinc/bisabikinweb` secara read-only.
-- Build produksi (`MEDIA_CONTENT_SOURCE=media`) membaca `public.media_articles` dengan filter `media_original=true`, `status=published`, dan `is_active=true`; hanya memakai public/publishable API key, bukan service-role key. Baris mirror tidak pernah menjadi fallback.
+- Build produksi (`MEDIA_CONTENT_SOURCE=media`) membaca seluruh `public.media_articles` dengan `status=published` dan `is_active=true`; artikel mirror dan original sama-sama tampil di beranda, rubrik, pencarian, arsip, dan halaman artikel. Halaman artikel mirror tetap `noindex,follow` dan tidak masuk sitemap untuk mencegah duplikasi SEO. Hanya memakai public/publishable API key, bukan service-role key.
 - `public.bbweb_articles` tetap menjadi CMS artikel utama. Jangan menganggap perubahan status di `bbweb_articles` otomatis mengubah `media_articles`.
 - Validasi build membatalkan deployment jika Supabase tidak dapat diakses atau responsnya tidak valid. Nol artikel original yang sudah terbit adalah keadaan editorial yang sah: portal tetap dibangun tanpa artikel mirror dan tanpa URL artikel palsu.
 - Dashboard admin **asli** tersedia di `https://media.bisabikinweb.site/admin/`, dengan login akun admin BisaBikinWeb yang terverifikasi. Dashboard mengelola `public.media_articles` melalui RLS dan allowlist yang sudah ada; tidak menulis ke `public.bbweb_articles`.
@@ -126,7 +126,7 @@ Catatan visual: lima artikel original saat ini menggunakan aset SVG ilustrasi gr
 
 ### Audit CMS dan renderer original (1 Desember 2026, 16:53 WIB)
 
-Pemeriksaan read-only pada project Supabase menemukan 98 baris di tabel media_articles: 93 mirror (media_original=false) berstatus published/aktif dan lima artikel original (media_original=true) masih draft/nonaktif. Build produksi wajib memfilter media_original=true sebelum membuat halaman, feed, pencarian, arsip, atau sitemap. Tidak satu pun dari lima draft boleh diterbitkan otomatis.
+Pemeriksaan read-only pada project Supabase menemukan 99 baris di tabel media_articles: 93 mirror (media_original=false) dan satu original (media_original=true) berstatus published/aktif; lima artikel original masih draft/nonaktif. Build produksi menampilkan seluruh artikel published/aktif, termasuk mirror, tetapi hanya artikel original yang memenuhi syarat editorial dapat masuk sitemap. Tidak satu pun dari lima draft boleh diterbitkan otomatis.
 
 Kelima naskah original memiliki 425–662 kata substantif dan 9–16 paragraf substantif, tetapi cover saat audit masih berupa SVG grafis, bukan WebP 16:9 yang memenuhi gerbang foto jurnalistik. Status draft dipertahankan. Renderer menerima nol artikel original published sebagai keadaan valid, mengecualikan seluruh mirror, dan tidak mengarang konten untuk mengisi beranda.
 
