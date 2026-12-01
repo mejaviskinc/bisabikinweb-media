@@ -127,7 +127,7 @@
   function renderStaticReader(){
     var id=decodeURIComponent(page.split('/')[2]||'');if(!/^[a-z0-9][a-z0-9_-]{3,159}$/.test(id))return;
     var heading=document.querySelector('main h1');if(!heading)return;
-    var chip=element('span','article-views-count','Memuat views…');chip.setAttribute('aria-label','Jumlah pembaca artikel');heading.insertAdjacentElement('afterend',chip);trackArticleView(id,0,chip);
+    var chip=element('span','article-views-count','Memuat views…');chip.style.cssText='display:inline-flex;align-items:center;margin:10px 0 16px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:12px;font-weight:700';chip.setAttribute('aria-label','Jumlah pembaca artikel');heading.insertAdjacentElement('afterend',chip);trackArticleView(id,0,chip);
   }
   function renderReader(a){
     document.title=a.title+' | Media Web';
@@ -162,7 +162,7 @@
     var correction=element('div','correction-inline','Menemukan informasi yang perlu dikoreksi? ');
     var link=element('a','','Lihat prosedur koreksi dan hak jawab.');link.href='/koreksi/';correction.appendChild(link);article.appendChild(correction);
     main.append(crumb,article);
-    var viewCount=element('span','article-views-count','Memuat views…');viewCount.setAttribute('aria-label','Jumlah pembaca artikel');author.appendChild(viewCount);
+    var viewCount=element('span','article-views-count','Memuat views…');viewCount.style.cssText='display:inline-flex;align-items:center;margin-top:5px;padding:4px 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:11px;font-weight:700';viewCount.setAttribute('aria-label','Jumlah pembaca artikel');author.appendChild(viewCount);
     trackArticleView(a.id,a.views_count,viewCount);
     main.hidden=false;
   }
