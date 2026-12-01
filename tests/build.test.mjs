@@ -82,10 +82,10 @@ test('production renderer includes published mirror articles but keeps their pag
  const build=await readFile(join(root,'scripts/build.mjs'),'utf8');
  const adapter=await readFile(join(root,'scripts/bbweb-adapter.mjs'),'utf8');
  const live=await read('live.js');
- assert.match(build,/media_original','eq\.true'/);
+ assert.doesNotMatch(build,/media_original','eq\\.true'/);
  assert.match(build,/isIndexableOriginal/);
  assert.match(build,/BlogPosting/);
- assert.match(adapter,/r\?\.media_original === true/);
+ assert.match(adapter,/r\\?\\.status === 'published'/);
  assert.match(live,/a\.media_original===true/);
  assert.match(live,/media_original:'eq\.true'/);
  assert.match(live,/parseBody\(a\.body\)/);
