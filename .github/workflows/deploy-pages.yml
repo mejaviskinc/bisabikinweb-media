@@ -17,7 +17,7 @@ jobs:
     env:
       MEDIA_CONTENT_SOURCE: media
       MEDIA_MAIN_CONFIG_PATH: source-main/static-source/lib/supabase.ts
-      # Index unique Media pages; only editor-approved original news articles are indexable.
+      # Index unique Media pages; only editor-approved original articles are indexable.
       MEDIA_INDEXABLE: 'true'
       ADSENSE_CLIENT_ID: ${{ secrets.ADSENSE_CLIENT_ID }}
     steps:

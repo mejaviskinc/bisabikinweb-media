@@ -31,3 +31,13 @@ test('admin assets use the deployed absolute admin paths', () => {
   assert.match(html, /src="\/admin\/admin\.js"/);
   assert.match(html, /src="\/admin\/contributors\.js"/);
 });
+
+
+test('original guides can pass the publication gate with a complete WebP cover and sources', () => {
+  assert.ok(js.includes("status==='published'&&$('mediaOriginal').checked&&(!sourceUrls.length"));
+  assert.ok(js.includes("!/^https:\\/\\/[^\\\\s]+\\\\.webp"));
+  assert.ok(js.includes("record.media_original&&(!record.source_urls.length"));
+  assert.ok(js.includes("Artikel orisinal Media Web harus memiliki sumber HTTPS, cover WebP"));
+  assert.ok(!js.includes("record.media_original&&(!record.category.toLowerCase().startsWith('berita')"));
+  assert.ok(js.includes("Berita memerlukan URL sumber foto yang dapat diverifikasi."));
+});

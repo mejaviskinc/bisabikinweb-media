@@ -21,3 +21,24 @@ test('rejects invalid names, prevents cross-site Javascript image URLs', () => {
  const item=normalizeMediaArticle({id:'ok-article',title:'Valid',category:'Bisnis',cover_image_url:'javascript:alert(1)',body:[]});
  assert.equal(item.image,'');
 });
+
+
+test('technology explainer remains a guide rather than being misclassified as news', () => {
+ const article=normalizeMediaArticle({
+  id:'whatsapp-business-meta-business-agent-balasan-chat-otomatis-2026',
+  title:'Balasan Otomatis WhatsApp Business: Pesan Salam, Away, Quick Replies, dan AI',
+  category:'Teknologi',
+  body:['WhatsApp Business memiliki beberapa cara untuk membalas pelanggan.'],
+  media_original:true,
+  cover_image_url:'https://media.example.org/images/whatsapp-business-guide.webp',
+  image_alt:'Ilustrasi AI tentang percakapan bisnis.',
+  image_caption:'Ilustrasi AI; bukan tangkapan layar aplikasi.',
+  image_credit:'OpenAI Image Generation',
+  image_license:'Ilustrasi AI orisinal dibuat untuk Media Web Indonesia.',
+  source_urls:['https://about.fb.com/']
+ });
+ assert.equal(article.category,'Teknologi');
+ assert.equal(article.content_type,'guide');
+ assert.equal(article.media_original,true);
+ assert.equal(article.image,'https://media.example.org/images/whatsapp-business-guide.webp');
+});
