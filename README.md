@@ -7,11 +7,11 @@ Source V2 untuk **`media.bisabikinweb.site`**. Build produksi membaca tabel `pub
 - Homepage editorial, kategori, halaman artikel, pencarian, mode gelap, halaman redaksi, mobile layout.
 - GitHub Pages build per jam dan pada setiap push ke `main`, serta manual melalui Actions.
 - GitHub Action mengambil source Media sendiri **dan** file konfigurasi publishable dari repository `mejaviskinc/bisabikinweb` secara read-only.
-- Build produksi (`MEDIA_CONTENT_SOURCE=media`) membaca seluruh `public.media_articles` dengan `status=published` dan `is_active=true`; artikel mirror dan original sama-sama tampil di beranda, rubrik, pencarian, arsip, dan halaman artikel. Halaman artikel mirror tetap `noindex,follow` dan tidak masuk sitemap untuk mencegah duplikasi SEO. Hanya memakai public/publishable API key, bukan service-role key.
+- Build produksi (`MEDIA_CONTENT_SOURCE=media`) membaca `public.media_articles` dengan `status=published` dan `is_active=true`, lalu `prepareMediaArticles()` hanya meloloskan baris `media_original=true`, bukan seller, dan tanggal publikasinya valid serta tidak di masa depan. Baris mirror (`media_original=false`) dikecualikan sepenuhnya dari beranda, rubrik, pencarian, arsip, feed, route artikel, dan sitemap. Artikel original yang terbit tetapi gagal gerbang kualitas/visual tetap `noindex,follow` dan tidak masuk sitemap. Build hanya memakai public/publishable API key, bukan service-role key.
 - `public.bbweb_articles` tetap menjadi CMS artikel utama. Jangan menganggap perubahan status di `bbweb_articles` otomatis mengubah `media_articles`.
 - Validasi build membatalkan deployment jika Supabase tidak dapat diakses atau responsnya tidak valid. Nol artikel original yang sudah terbit adalah keadaan editorial yang sah: portal tetap dibangun tanpa artikel mirror dan tanpa URL artikel palsu.
 - Dashboard admin **asli** tersedia di `https://media.bisabikinweb.site/admin/`, dengan login akun admin BisaBikinWeb yang terverifikasi. Dashboard mengelola `public.media_articles` melalui RLS dan allowlist yang sudah ada; tidak menulis ke `public.bbweb_articles`.
-- Halaman unik Media (beranda, rubrik, redaksi, dan kebijakan) dapat diindeks. Artikel mirror (`media_original=false`), halaman pencarian, dan reader dinamis tetap `noindex,follow` agar tidak bersaing dengan URL artikel utama. Berita original hanya dapat diindeks jika `media_original=true`, status published/active, tanggal terbit valid dan tidak di masa depan, gambar HTTPS tersedia, `source_urls` tidak kosong, serta `editorial_checked_at` terisi. Artikel original yang lolos syarat masuk `sitemap.xml`; yang terbit dalam 48 jam terakhir juga masuk `news-sitemap.xml`.
+- Halaman unik Media (beranda, rubrik yang memiliki konten indexable, redaksi, dan kebijakan) dapat diindeks. Baris mirror (`media_original=false`) tidak dirender sama sekali. Halaman pencarian dan reader dinamis tetap `noindex,follow`. Artikel original harus berstatus published/active, bertanggal valid dan tidak di masa depan, memiliki sumber HTTPS, isi substantif, serta lolos gerbang visual. Berita memerlukan WebP 16:9, URL sumber visual, alt, caption, kredit, izin/lisensi penggunaan komersial, dan pemeriksaan editor. Artikel original yang lolos masuk `sitemap.xml`; berita original yang lolos dan terbit dalam 48 jam terakhir masuk `news-sitemap.xml`.
 - Artikel bertipe `Berita Bisnis` muncul di rubrik Bisnis, artikel `Ekspor` di rubrik Ekspor. Artikel demonstrasi tidak dipublikasikan saat mode produksi.
 - Kontak, hak penggunaan foto, dan validitas jurnalistik masing-masing konten tetap harus dikurasi secara editorial.
 
@@ -36,7 +36,7 @@ MEDIA_CONTENT_SOURCE=bbweb MEDIA_MAIN_CONFIG_PATH=source-main/static-source/lib/
 
 Dashboard `/admin/` menampilkan ringkasan status artikel, filter dan pencarian, editor untuk draft/publikasi/arsip, pratinjau, serta upload gambar ke bucket `bbweb-article-images` (5 MB). Dashboard membaca dan mengubah `public.media_articles`, dengan mutasi dibatasi Supabase Auth, RLS, policy `bbweb_admin_full_access`, dan admin allowlist. Login memakai akun admin BisaBikinWeb yang sama, bukan membuat akun baru. Dashboard ini tidak mengubah tabel artikel utama `public.bbweb_articles`. Draft tidak ditampilkan di website publik; konten published akan masuk saat build GitHub Actions berikutnya. **Jangan** menjalankan `supabase/media_schema.sql` di produksi: file itu arsip opsi CMS independen, bukan dashboard aktif.
 
-**Batasan saat ini:** penjadwalan artikel otomatis per tanggal, analitik traffic riil, pengelolaan iklan, dan editor berlapis persetujuan belum diaktifkan. Aksi publish langsung menyimpan status published di database utama; perubahan website publik menunggu build. Karena Media masih mirror situs utama, noindex tetap aktif.
+**Batasan saat ini:** penjadwalan publikasi per artikel, analitik traffic riil, pengelolaan iklan, dan alur persetujuan berlapis belum diaktifkan. Aksi publish menyimpan status ke `media_articles`; halaman publik berubah setelah build GitHub Pages berikutnya. Artikel mirror tidak dirender; hanya artikel original yang dapat masuk portal.
 
 ## Deployment GitHub Pages
 
@@ -57,7 +57,7 @@ Dashboard `/admin/` kini menampilkan **Audit Editorial** sebagai pemeriksaan heu
 
 ### Aturan SEO yang dipertahankan
 
-Situs Media memuat artikel mirror dan artikel original yang disetujui. Beranda, halaman rubrik, redaksi, dan kebijakan yang unik dapat diindeks; artikel mirror, pencarian, dan reader dinamis tetap `noindex,follow`. `sitemap.xml` memuat halaman unik serta berita original yang lolos syarat `isIndexableNews`. `news-sitemap.xml` memuat berita original yang memenuhi syarat dan diterbitkan dalam 48 jam terakhir. Keberadaan URL dalam sitemap atau feed RSS bukan bukti indexing maupun penerimaan Google News.
+Situs Media hanya merender artikel original yang berstatus published/active; artikel mirror dikecualikan sebelum pembuatan halaman. Beranda, halaman unik yang relevan, redaksi, dan kebijakan dapat diindeks. Artikel original yang gagal gerbang editorial/visual tetap `noindex,follow` dan tidak masuk sitemap. `sitemap.xml` memuat halaman unik serta artikel original yang lolos `isIndexableOriginal`; `news-sitemap.xml` memuat berita original yang lolos `isIndexableNews` dan terbit dalam 48 jam terakhir. Keberadaan URL dalam sitemap atau feed RSS bukan bukti indexing maupun penerimaan Google News.
 
 ### Batas implementasi
 
@@ -126,8 +126,17 @@ Catatan visual: lima artikel original saat ini menggunakan aset SVG ilustrasi gr
 
 ### Audit CMS dan renderer original (1 Desember 2026, 16:53 WIB)
 
-Pemeriksaan read-only pada project Supabase menemukan 99 baris di tabel media_articles: 93 mirror (media_original=false) dan satu original (media_original=true) berstatus published/aktif; lima artikel original masih draft/nonaktif. Build produksi menampilkan seluruh artikel published/aktif, termasuk mirror, tetapi hanya artikel original yang memenuhi syarat editorial dapat masuk sitemap. Tidak satu pun dari lima draft boleh diterbitkan otomatis.
+Pemeriksaan read-only pada project Supabase menemukan 99 baris di tabel `media_articles`: 93 mirror (`media_original=false`) dan enam original (`media_original=true`), seluruh enam original berstatus draft/nonaktif. Build produksi saat itu masih menampilkan baris published/aktif termasuk mirror; perubahan berikutnya memindahkan filter original-only ke adapter produksi sehingga mirror tidak lagi dirender. Tidak satu pun draft boleh diterbitkan otomatis.
 
 Kelima naskah original memiliki 425–662 kata substantif dan 9–16 paragraf substantif, tetapi cover saat audit masih berupa SVG grafis, bukan WebP 16:9 yang memenuhi gerbang foto jurnalistik. Status draft dipertahankan. Renderer menerima nol artikel original published sebagai keadaan valid, mengecualikan seluruh mirror, dan tidak mengarang konten untuk mengisi beranda.
 
 Kolom body pada lima record original tersimpan sebagai string JSON yang berisi array Markdown. Adapter produksi wajib mem-parse string tersebut menjadi blok teks agar heading, paragraf, dan daftar tidak tampil sebagai teks JSON mentah.
+
+
+### Snapshot renderer original-only dan validasi (1 Desember 2026, 19:25 WIB)
+
+- Supabase `media_articles` berisi 99 baris: 93 mirror published/active dan 6 original draft/inactive; 0 original published/active.
+- `prepareMediaArticles()` hanya meloloskan `media_original=true` dengan status published, aktif, tanggal valid, bukan seller, dan bukan tanggal masa depan. Mirror dikecualikan sebelum halaman, feed, atau sitemap dibangun.
+- Status manifest produksi kini melaporkan `mirror_filter_applied=true` dan workflow menolak build jika flag tersebut tidak true. Ini memperbaiki ketidaksesuaian sebelumnya ketika adapter sudah memfilter mirror tetapi manifest menyatakan `false`.
+- Workflow terakhir yang telah terverifikasi sebelum perubahan validasi ini adalah run 46641995883 (build, validasi, dan deploy berhasil; 24/24 tes). Commit baru untuk manifest dan assertion workflow memicu validasi berikutnya; jangan menyamakan keberhasilan run lama dengan hasil run baru.
+- Saat snapshot ini dibuat, tidak ada artikel original yang boleh diterbitkan otomatis. Enam original tetap draft/nonaktif sampai gambar dan QA memenuhi kebijakan.
