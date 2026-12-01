@@ -62,7 +62,7 @@ jobs:
           import fs from 'node:fs';
           const status = JSON.parse(fs.readFileSync('dist/editorial-status.json', 'utf8'));
           if (status.content_source !== 'media') throw new Error('Production build did not use Media CMS');
-          if (status.mirror_filter_applied !== false) throw new Error('Mirror exclusion flag must remain disabled');
+          if (status.mirror_filter_applied !== true) throw new Error('Production Media build must apply the original-only mirror exclusion filter');
           if (status.published_articles !== status.published_original_articles + status.mirror_articles_included) throw new Error('Published article manifest totals do not match');
           const root = 'dist/artikel';
           const slugs = fs.existsSync(root) ? fs.readdirSync(root, {withFileTypes:true}).filter(x => x.isDirectory()).map(x => x.name) : [];
