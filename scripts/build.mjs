@@ -27,7 +27,7 @@ const substantiveMetrics = article => {
     .filter(line => !/^\s*#{1,6}\s+/.test(line))
     .map(line => String(line).replace(/<[^>]*>/g, ' ').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`]/g, ' ').replace(/\s+/g, ' ').trim())
     .filter(line => line && !/^(sumber|referensi|keterangan gambar|image credit|foto)\b/i.test(line));
-  const distinct = [...new Set(prose.map(line => line.toLocaleLowerCase('id-ID')));
+  const distinct = [...new Set(prose.map(line => line.toLocaleLowerCase('id-ID')))];
   const words = (distinct.join(' ').match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu) || []).length;
   const paragraphs = distinct.filter(line => line.length >= 80).length;
   return {words, paragraphs};
