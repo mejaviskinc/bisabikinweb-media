@@ -8,7 +8,8 @@
   var page=location.pathname.replace(/\/+$/,'')||'/';
   var wantsList=page==='/'||page==='/cari'||page.indexOf('/kategori/')===0;
   var wantsReader=page==='/baca';
-  if(!wantsList&&!wantsReader)return;
+  var wantsStaticReader=page.indexOf('/artikel/')===0;
+  if(!wantsList&&!wantsReader&&!wantsStaticReader)return;
   if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(cfg.url||'')||!/^sb_publishable_/.test(cfg.publishableKey||''))return;
   function element(tag,className,content){
     var node=document.createElement(tag);if(className)node.className=className;
@@ -55,7 +56,7 @@
       image:safeImage(a.cover_image_url),published_at:a.published_at||'',updated_at:a.updated_at||'',
       author:a.author_store_name||'Redaksi BisaBikinWeb',
       body:parseBody(a.body),read:a.read_time||'5 menit',
-      image_alt:a.image_alt||'',image_caption:a.image_caption||'',image_credit:a.image_credit||'',image_license:a.image_license||'',image_source_url:a.image_source_url||'',source_urls:Array.isArray(a.source_urls)?a.source_urls:[],
+      image_alt:a.image_alt||'',image_caption:a.image_caption||'',image_credit:a.image_credit||'',image_license:a.image_license||'',image_source_url:a.image_source_url||'',source_urls:Array.isArray(a.source_urls)?a.source_urls:[],views_count:Number(a.views_count||0),
       url:'/baca/?slug='+encodeURIComponent(a.id)
     };
   }
@@ -72,7 +73,7 @@
       return data.filter(valid).map(normalize);
     }finally{clearTimeout(timeout);}
   }
-  var fields='id,title,category,summary,body,read_time,cover_image_url,published_at,updated_at,author_store_name,author_type,seller_id,status,is_active,media_original,source_urls,image_source_url,image_credit,image_license,image_caption,image_alt';
+  var fields='id,title,category,summary,body,read_time,cover_image_url,published_at,updated_at,author_store_name,author_type,seller_id,status,is_active,media_original,source_urls,image_source_url,image_credit,image_license,image_caption,image_alt,views_count';
   function img(a){
     var link=safeImage(a.image);
     if(!link)return element('div','story-img image-placeholder','MEDIA');
@@ -116,6 +117,18 @@
     if(source){var p=element('p','');p.appendChild(document.createTextNode(source[1]+': '));var anchor=element('a','',source[2]);anchor.href=source[2];anchor.rel='noopener noreferrer';anchor.target='_blank';p.appendChild(anchor);root.appendChild(p);return;}
     root.appendChild(element('p',index===0?'lead-paragraph':'',value));
   }
+  function visitorKey(){
+    var key='bbmedia-viewer-v1';try{var value=localStorage.getItem(key);if(value&&/^[0-9a-f-]{36}$/i.test(value))return value;value=crypto.randomUUID();localStorage.setItem(key,value);return value;}catch(e){return crypto.randomUUID();}
+  }
+  async function trackArticleView(id,initial,node){
+    if(node)node.textContent=new Intl.NumberFormat('id-ID').format(Number(initial||0))+' views';
+    try{var response=await fetch(cfg.url+'/rest/v1/rpc/track_article_view',{method:'POST',headers:{apikey:cfg.publishableKey,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({p_site_key:'media-web',p_article_id:id,p_visitor_key:visitorKey()})});if(!response.ok)throw new Error('View tracking '+response.status);var count=await response.json();if(node)node.textContent=new Intl.NumberFormat('id-ID').format(Number(count||0))+' views';}catch(e){/* Keep the server-provided count if analytics is unavailable. */}
+  }
+  function renderStaticReader(){
+    var id=decodeURIComponent(page.split('/')[2]||'');if(!/^[a-z0-9][a-z0-9_-]{3,159}$/.test(id))return;
+    var heading=document.querySelector('main h1');if(!heading)return;
+    var chip=element('span','article-views-count','Memuat views…');chip.setAttribute('aria-label','Jumlah pembaca artikel');heading.insertAdjacentElement('afterend',chip);trackArticleView(id,0,chip);
+  }
   function renderReader(a){
     document.title=a.title+' | Media Web';
     changeMeta('description',a.excerpt);
@@ -149,11 +162,14 @@
     var correction=element('div','correction-inline','Menemukan informasi yang perlu dikoreksi? ');
     var link=element('a','','Lihat prosedur koreksi dan hak jawab.');link.href='/koreksi/';correction.appendChild(link);article.appendChild(correction);
     main.append(crumb,article);
+    var viewCount=element('span','article-views-count','Memuat views…');viewCount.setAttribute('aria-label','Jumlah pembaca artikel');author.appendChild(viewCount);
+    trackArticleView(a.id,a.views_count,viewCount);
     main.hidden=false;
   }
   function showError(message){
     var el=document.getElementById('liveArticle');if(el){el.replaceChildren(element('div','empty-state',message));el.hidden=false;}
   }
+  if(wantsStaticReader){renderStaticReader();return;}
   if(wantsReader){
     var slug=new URLSearchParams(location.search).get('slug')||'';
     if(!/^[a-z0-9][a-z0-9_-]{3,159}$/.test(slug)){showError('Alamat artikel tidak valid.');return;}
