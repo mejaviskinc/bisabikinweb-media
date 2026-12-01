@@ -54,12 +54,13 @@ jobs:
           const html = fs.readFileSync('dist/admin/index.html', 'utf8');
           const js = fs.readFileSync('dist/admin/admin.js', 'utf8');
           const configText = fs.readFileSync('dist/admin/config.js', 'utf8');
-          const match = configText.match(/window\\.MEDIA_SUPABASE_CONFIG = (\\{.*\\});/);
-          if (!match) throw new Error('Admin Supabase config was not generated');
-          const config = JSON.parse(match[1]);
-          if (!/^https:\\/\\/[a-z0-9-]+\\.supabase\\.co$/.test(config.url || '')) throw new Error('Admin Supabase URL is invalid');
-          if (!/^sb_publishable_/.test(config.publishableKey || '')) throw new Error('Admin must use a Supabase publishable key');
-          if (/sb_secret_|service_role/i.test(configText)) throw new Error('Secret/service role key must never be shipped to the browser');
+          const prefix = 'window.MEDIA_SUPABASE_CONFIG = ';
+          if (!configText.startsWith(prefix)) throw new Error('Admin Supabase config was not generated');
+          const config = JSON.parse(configText.slice(prefix.length).trim().replace(/;$/, ''));
+          const url = new URL(config.url || '');
+          if (url.protocol !== 'https:' || !url.hostname.endsWith('.supabase.co')) throw new Error('Admin Supabase URL is invalid');
+          if (!String(config.publishableKey || '').startsWith('sb_publishable_')) throw new Error('Admin must use a Supabase publishable key');
+          if (configText.includes('sb_secret_') || configText.includes('service_role')) throw new Error('Secret/service role key must never be shipped to the browser');
           for (const asset of ['/admin/config.js','/admin/admin.js','/admin/contributors.js']) {
             if (!html.includes('src="' + asset + '"')) throw new Error('Missing admin asset reference: ' + asset);
           }
