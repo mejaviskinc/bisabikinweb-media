@@ -65,7 +65,6 @@ async function mediaArticles(){
   endpoint.searchParams.set('select','id,title,category,read_time,summary,body,cover_image_url,sort_order,status,is_active,published_at,updated_at,created_at,seller_id,author_store_name,author_type,source_urls,image_source_url,image_credit,image_license,image_caption,image_alt,editorial_checked_at,media_original');
   endpoint.searchParams.set('status','eq.published');
   endpoint.searchParams.set('is_active','eq.true');
-  endpoint.searchParams.set('media_original','eq.true');
   endpoint.searchParams.set('order','published_at.desc');
   endpoint.searchParams.set('limit','500');
   const response = await fetch(endpoint, {headers:{apikey:key,Accept:'application/json'},signal:AbortSignal.timeout(20000)});
@@ -240,11 +239,12 @@ if(INDEXABLE&&!usingDemo){
 await write('editorial-status.json', JSON.stringify({
   generated_at: new Date().toISOString(),
   content_source: usingDemo ? 'demo' : (process.env.MEDIA_CONTENT_SOURCE === 'media' ? 'media' : 'public'),
+  published_articles: articles.length,
   published_original_articles: articles.filter(article => article.media_original === true).length,
   indexable_original_articles: articles.filter(isIndexableOriginal).length,
   non_indexable_original_articles: articles.filter(article => article.media_original === true && !isIndexableOriginal(article)).length,
   mirror_articles_included: process.env.MEDIA_CONTENT_SOURCE === 'media' ? articles.filter(article => article.media_original !== true).length : 0,
-  mirror_filter_applied: process.env.MEDIA_CONTENT_SOURCE === 'media',
+  mirror_filter_applied: false,
   published_original_slugs: articles.filter(article => article.media_original === true).map(article => article.slug),
   indexable_original_slugs: articles.filter(isIndexableOriginal).map(article => article.slug),
   non_indexable_original_slugs: articles.filter(article => article.media_original === true && !isIndexableOriginal(article)).map(article => article.slug)
