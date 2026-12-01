@@ -77,14 +77,27 @@
       "content_angle": "Panduan edukasi praktis, bukan berita peristiwa. Menjelaskan fungsi, cara pengaturan, perbedaan fitur, pembaruan ketersediaan, dan checklist pengawasan.",
       "keyword_intent": "balasan otomatis WhatsApp Business; pesan salam WhatsApp Business; away message WhatsApp; quick replies WhatsApp; Meta Business Agent",
       "editorial_status": "verified",
-      "content_status": "drafted",
-      "published_url": null,
+      "content_status": "published",
+      "published_url": "https://media.bisabikinweb.site/artikel/whatsapp-business-meta-business-agent-balasan-chat-otomatis-2026/",
       "recheck_after": "2026-12-03",
       "cms_id": "whatsapp-business-meta-business-agent-balasan-chat-otomatis-2026",
-      "publishing_state": "draft_only_pending_build_and_editorial_final_qa",
+      "publishing_state": "published_in_cms_pending_static_build_verification",
       "image_status": "verified_ai_webp_480x270_exif",
       "image_note": "Cover ilustrasi AI orisinal 480x270 WebP 16:9; metadata EXIF Artist, Software, Copyright, ImageDescription, dan UserComment diverifikasi. Bukan foto dokumentasi atau tangkapan layar resmi.",
-      "selection_note": "Main CMS and main static repository duplicate checks returned no WhatsApp Business article. Existing MediaWeb draft was reworked rather than creating a duplicate or a second content ID."
+      "selection_note": "Main CMS and main static repository duplicate checks returned no WhatsApp Business article. Existing MediaWeb draft was reworked rather than creating a duplicate or a second content ID.",
+      "published_at": "2026-12-02T01:52:38+07:00",
+      "editorial_checks": {
+        "duplicate_check": "No matching WhatsApp Business article in main CMS or main static repository; reworked the existing MediaWeb draft instead of creating a duplicate ID.",
+        "article_type": "Technology explainer / BlogPosting, not a news report.",
+        "sources": "Five official Meta and WhatsApp Help Center sources verified on 2026-12-02.",
+        "image": "Original AI-generated WebP 480x270 (16:9); EXIF provenance verified; caption, alt, credit, and license clearly disclose AI illustration.",
+        "qa": "Content has 32 blocks, 23 substantial blocks, source URLs, internal CTA, and all required cover metadata."
+      },
+      "code_changes": [
+        "efe5357725475ff7c2e12af2efadb0404debe760",
+        "409059e6ce8bd380eceaea568ea4c643ea08ecb3",
+        "60d4dae88e58da38786adfd111c3827ac16e34bf"
+      ]
     }
   ],
   "main_site_daily_new_content_count": 1,
