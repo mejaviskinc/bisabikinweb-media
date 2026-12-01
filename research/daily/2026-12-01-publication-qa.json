@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-01",
+  "timezone": "Asia/Jakarta",
+  "checked_at": "2026-12-01T18:59:43+07:00",
+  "scope": "Separate MediaWeb publication QA; no new editorial content created.",
+  "article": {
+    "id": "whatsapp-business-meta-business-agent-balasan-chat-otomatis-2026",
+    "title": "WhatsApp Business Perluas Fitur Balas Chat Otomatis dengan AI, Ini Kemampuan Meta Business Agent",
+    "category": "Teknologi",
+    "source_urls": [
+      "https://about.fb.com/news/2026/06/meta-business-agent/",
+      "https://about.fb.com/news/2026/09/introducing-meta-one-subscription-service-more-features-ai/",
+      "https://business.whatsapp.com/policy/preview?lang=id_ID"
+    ],
+    "cover_before": "https://raw.githubusercontent.com/mejaviskinc/bisabikinweb-media/main/public/images/news/whatsapp-business-ai-auto-reply-2026.svg",
+    "cover_format": "SVG",
+    "required_visual_format": "WebP, 16:9, with verified origin/provenance and matching alt/caption/credit/license metadata",
+    "artifact_before_update": {
+      "workflow_run_id": 46638339719,
+      "published_original_articles": 1,
+      "indexable_original_articles": 0,
+      "non_indexable_original_articles": 1,
+      "mirror_articles_included": 0,
+      "robots": "noindex,follow",
+      "canonical": null,
+      "included_in_sitemap": false
+    }
+  },
+  "duplicate_check": {
+    "main_cms_exact_id_or_title_matches": 0,
+    "main_static_editorial_slug_or_title_matches": 0
+  },
+  "cms_action": {
+    "previous_status": "published",
+    "previous_is_active": true,
+    "new_status": "draft",
+    "new_is_active": false,
+    "editorial_checked_at": null,
+    "updated_at": "2026-12-01T18:58:45.272574+07:00",
+    "reason": "The original article had a non-WebP SVG cover and had not passed the required visual QA. It was publicly accessible in the previous artifact but noindex and absent from sitemap. Publication was reverted until the cover and editorial QA pass."
+  },
+  "after_update_snapshot": {
+    "media_total": 99,
+    "media_published_active": 93,
+    "media_mirror_published_active": 93,
+    "media_original_published_active": 0,
+    "media_original_draft_inactive": 6,
+    "main_new_articles_created_today": 5
+  },
+  "next_build": "A GitHub Pages deployment is required after this CMS status change to remove the article route from the published artifact.",
+  "no_sensitive_changes": true
+}
