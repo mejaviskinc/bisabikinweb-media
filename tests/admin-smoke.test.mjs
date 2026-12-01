@@ -9,7 +9,7 @@ test('newsroom login exposes a working CMS connection diagnostic', () => {
   assert.match(html, /id="connectionCheckBtn"/);
   assert.match(html, /id="connectionStatus"/);
   assert.match(js, /async function checkConnection\(\)/);
-  assert.match(js, /connectionCheckBtn')\.addEventListener\('click',checkConnection\)/);
+  assert.ok(js.includes("$('connectionCheckBtn').addEventListener('click',checkConnection);"));
 });
 
 test('every static admin.js DOM reference exists in the admin page', () => {
