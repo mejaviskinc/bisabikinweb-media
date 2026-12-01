@@ -1,6 +1,21 @@
 /** Convert published Media Web CMS records into the static publication shape.
  * The Media Web CMS is isolated from the BisaBikinWeb main-site article table.
  */
+function parseBody(value) {
+  if (Array.isArray(value)) return value.map(p => String(p || '').trim()).filter(Boolean);
+  const raw = String(value || '').trim();
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed.map(p => String(p || '').trim()).filter(Boolean);
+    if (typeof parsed === 'string') {
+      const nested = JSON.parse(parsed);
+      if (Array.isArray(nested)) return nested.map(p => String(p || '').trim()).filter(Boolean);
+    }
+  } catch {}
+  return raw.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+}
+
 export function normalizeMediaArticle(row) {
   if (!row || typeof row !== 'object') return null;
   const slug = String(row.id || '').toLowerCase().trim();
@@ -22,7 +37,7 @@ export function normalizeMediaArticle(row) {
   else if (rawCategory.includes('ekonomi')) category = 'Ekonomi';
   else if (rawCategory.includes('lifestyle')) category = 'Lifestyle';
   else if (rawCategory.includes('digital') || rawCategory.includes('website')) category = 'Digital';
-  const body = Array.isArray(row.body) ? row.body.map(p => String(p || '').trim()).filter(Boolean) : String(row.body || '').split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+  const body = parseBody(row.body);
   const image = String(row.cover_image_url || '').trim();
   const read = String(row.read_time || '5 menit');
   const minutes = Number.parseInt(read, 10);
@@ -49,7 +64,16 @@ export function normalizeMediaArticle(row) {
 export function prepareMediaArticles(rows) {
   if (!Array.isArray(rows)) throw new Error('Supabase must return an article array.');
   const seen = new Set();
-  return rows.filter(r => r?.status === 'published' && r.is_active === true && !r.seller_id && r.author_type !== 'seller')
+  return rows.filter(r => {
+    const published = Date.parse(r?.published_at || r?.created_at || '');
+    return r?.media_original === true
+      && r?.status === 'published'
+      && r.is_active === true
+      && !r.seller_id
+      && r.author_type !== 'seller'
+      && Number.isFinite(published)
+      && published <= Date.now();
+  })
     .map(normalizeMediaArticle)
     .filter(a => a && !seen.has(a.slug) && seen.add(a.slug))
     .sort((a, b) => Number(b.content_type === 'news') - Number(a.content_type === 'news') || (Date.parse(b.published_at || 0) || 0) - (Date.parse(a.published_at || 0) || 0));
