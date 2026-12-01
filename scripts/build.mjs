@@ -269,4 +269,4 @@ await write('kontributor/contributor.js', await readFile(join(root,'src/contribu
 const publicCmsConfig=await editorConfig;
 await write('admin/config.js', 'window.MEDIA_SUPABASE_CONFIG = '+jsonSafe(publicCmsConfig)+';');
 await write('live-config.js', 'window.MEDIA_SUPABASE_CONFIG = '+jsonSafe(publicCmsConfig)+';');
-console.log(`Built ${articles.length} ${usingDemo?'demonstration':'published'} articles. Pages in dist/. indexable=${INDEXABLE&&!usingDemo}; mirrored articles remain noindex.`);
+console.log(`Built ${articles.length} ${usingDemo?'demonstration':'published'} articles. Pages in dist/. indexable=${INDEXABLE&&!usingDemo}; mirror rows excluded=${process.env.MEDIA_CONTENT_SOURCE === 'media'}.`);
