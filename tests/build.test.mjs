@@ -78,7 +78,7 @@ test('production manifest is present and demo build never claims original or mir
  assert.equal(status.mirror_filter_applied,false);
 });
 
-test('production renderer and live CMS layer require original MediaWeb records',async()=>{
+test('production renderer includes published mirror articles but keeps their pages noindex',async()=>{
  const build=await readFile(join(root,'scripts/build.mjs'),'utf8');
  const adapter=await readFile(join(root,'scripts/bbweb-adapter.mjs'),'utf8');
  const live=await read('live.js');
