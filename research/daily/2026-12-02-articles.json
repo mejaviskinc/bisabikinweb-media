@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-02",
+  "timezone": "Asia/Jakarta",
+  "idempotency_key": "2026-12-02-mediaweb-whatsapp-business-explainer",
+  "researched_at": "2026-12-02T01:34:37+07:00",
+  "scope": "MediaWeb separate editorial audit; one existing draft improved, no new main-site content counted.",
+  "entries": [
+    {
+      "id": "whatsapp-business-meta-business-agent-balasan-chat-otomatis-2026",
+      "category": "Teknologi",
+      "topic": "Panduan membedakan pesan salam, pesan di luar jam, quick replies, dan Meta Business Agent.",
+      "summary": "WhatsApp Business menyediakan pesan salam dan away otomatis, quick replies manual, serta Meta Business Agent untuk jawaban berbasis AI bagi akun yang memenuhi syarat.",
+      "event_date": null,
+      "source_published_at": "2026-09-15",
+      "researched_at": "2026-12-02T01:34:37+07:00",
+      "geography": "Global; fitur dan paket bervariasi menurut wilayah, aplikasi, dan akun.",
+      "facts": [
+        {
+          "claim": "Greeting message dikirim saat pelanggan pertama kali mengirim pesan atau setelah 14 hari tidak aktif; WhatsApp Help Center menyatakan fitur ini otomatis nonaktif saat Meta Business Agent tersambung.",
+          "source_urls": [
+            "https://faq.whatsapp.com/501866148528310/?cms_platform=android&locale=kn_IN"
+          ]
+        },
+        {
+          "claim": "Away message dapat dijadwalkan selalu, pada jadwal khusus, atau di luar jam operasional jika jam bisnis telah diatur.",
+          "source_urls": [
+            "https://faq.whatsapp.com/2565868990219715/?cms_platform=android"
+          ]
+        },
+        {
+          "claim": "Quick replies adalah pintasan manual untuk pesan yang sering dikirim; batas simpan 50.",
+          "source_urls": [
+            "https://faq.whatsapp.com/1791149784551042/?cms_platform=iphone&locale=vi_VN"
+          ]
+        },
+        {
+          "claim": "Meta memperkenalkan Meta Business Agent pada 3 Juni 2026 dengan kemampuan menjawab pertanyaan bisnis, merekomendasikan produk katalog, menjadwalkan janji, mengualifikasi prospek, dan mengizinkan staf mengambil alih percakapan.",
+          "source_urls": [
+            "https://about.fb.com/br/news/2026/06/conversations-2026-apresentamos-o-meta-business-agent/"
+          ]
+        },
+        {
+          "claim": "Meta One diumumkan 15 September 2026; paket bisnis memberi akses lebih besar ke Meta Business Agent. Meta menyatakan harga, manfaat, dan ketersediaan berbeda menurut wilayah, aplikasi, dan akun.",
+          "source_urls": [
+            "https://about.fb.com/news/2026/09/introducing-meta-one-subscription-service-more-features-ai/"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://faq.whatsapp.com/501866148528310/?cms_platform=android&locale=kn_IN",
+          "publisher": "WhatsApp Help Center",
+          "accessed_at": "2026-12-02T01:34:37+07:00"
+        },
+        {
+          "url": "https://faq.whatsapp.com/2565868990219715/?cms_platform=android",
+          "publisher": "WhatsApp Help Center",
+          "accessed_at": "2026-12-02T01:34:37+07:00"
+        },
+        {
+          "url": "https://faq.whatsapp.com/1791149784551042/?cms_platform=iphone&locale=vi_VN",
+          "publisher": "WhatsApp Help Center",
+          "accessed_at": "2026-12-02T01:34:37+07:00"
+        },
+        {
+          "url": "https://about.fb.com/br/news/2026/06/conversations-2026-apresentamos-o-meta-business-agent/",
+          "publisher": "Meta Newsroom",
+          "accessed_at": "2026-12-02T01:34:37+07:00"
+        },
+        {
+          "url": "https://about.fb.com/news/2026/09/introducing-meta-one-subscription-service-more-features-ai/",
+          "publisher": "Meta Newsroom",
+          "accessed_at": "2026-12-02T01:34:37+07:00"
+        }
+      ],
+      "practical_impact": "UMKM perlu membedakan pesan template otomatis dari pintasan manual dan jawaban AI; menghubungkan Business Agent dapat menonaktifkan greeting message, sehingga alur layanan harus diuji ulang.",
+      "content_angle": "Panduan edukasi praktis, bukan berita peristiwa. Menjelaskan fungsi, cara pengaturan, perbedaan fitur, pembaruan ketersediaan, dan checklist pengawasan.",
+      "keyword_intent": "balasan otomatis WhatsApp Business; pesan salam WhatsApp Business; away message WhatsApp; quick replies WhatsApp; Meta Business Agent",
+      "editorial_status": "verified",
+      "content_status": "drafted",
+      "published_url": null,
+      "recheck_after": "2026-12-03",
+      "cms_id": "whatsapp-business-meta-business-agent-balasan-chat-otomatis-2026",
+      "publishing_state": "draft_only_pending_build_and_editorial_final_qa",
+      "image_status": "verified_ai_webp_480x270_exif",
+      "image_note": "Cover ilustrasi AI orisinal 480x270 WebP 16:9; metadata EXIF Artist, Software, Copyright, ImageDescription, dan UserComment diverifikasi. Bukan foto dokumentasi atau tangkapan layar resmi.",
+      "selection_note": "Main CMS and main static repository duplicate checks returned no WhatsApp Business article. Existing MediaWeb draft was reworked rather than creating a duplicate or a second content ID."
+    }
+  ],
+  "main_site_daily_new_content_count": 1,
+  "main_site_daily_new_content_max": 5,
+  "main_site_daily_quota_remaining": 4
+}
