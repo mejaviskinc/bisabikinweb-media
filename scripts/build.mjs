@@ -244,7 +244,7 @@ await write('editorial-status.json', JSON.stringify({
   indexable_original_articles: articles.filter(isIndexableOriginal).length,
   non_indexable_original_articles: articles.filter(article => article.media_original === true && !isIndexableOriginal(article)).length,
   mirror_articles_included: process.env.MEDIA_CONTENT_SOURCE === 'media' ? articles.filter(article => article.media_original !== true).length : 0,
-  mirror_filter_applied: false,
+  mirror_filter_applied: process.env.MEDIA_CONTENT_SOURCE === 'media',
   published_original_slugs: articles.filter(article => article.media_original === true).map(article => article.slug),
   indexable_original_slugs: articles.filter(isIndexableOriginal).map(article => article.slug),
   non_indexable_original_slugs: articles.filter(article => article.media_original === true && !isIndexableOriginal(article)).map(article => article.slug)
