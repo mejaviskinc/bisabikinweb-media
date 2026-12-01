@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-01",
+  "timezone": "Asia/Jakarta",
+  "idempotency_key": "2026-12-01-mediaweb-newsroom",
+  "researched_at": "2026-12-01T20:48:00+07:00",
+  "entries": [
+    {
+      "id": "portal-nadi-ekspor-batu-bara-sawit-ferroalloy-januari-2027",
+      "category": "Berita Bisnis",
+      "topic": "Portal NADI dijadwalkan digunakan untuk tata kelola ekspor batu bara, CPO, dan ferroalloy mulai 1 Januari 2027.",
+      "summary": "Registrasi eksportir direncanakan dibuka 15 Desember 2026. Uji coba yang disampaikan DSI melibatkan sekitar 110 dari 550 eksportir dan mencakup sekitar 77 persen nilai ekspor.",
+      "event_date": "2026-12-01",
+      "source_published_at": "2026-11-27",
+      "researched_at": "2026-12-01T20:48:00+07:00",
+      "geography": "Indonesia",
+      "facts": [
+        {
+          "claim": "Portal NADI dijadwalkan go-live 1 Januari 2027 untuk tahap awal PEB normal BC 3.0 dan BC 3.3.",
+          "source_urls": [
+            "https://www.ekon.go.id/publikasi/detail/7204/perluas-fleksibilitas-dhe-sda-dan-siapkan-go-live-portal-dsi-pemerintah-pastikan-ekspor-tetap-lancar",
+            "https://www.kemendag.go.id/berita/siaran-pers/kebijakan-tata-kelola-ekspor-sda-akan-berlaku-mendag-busan-tekankan-aktivitas-ekspor-tetap-sama"
+          ]
+        },
+        {
+          "claim": "Registrasi akun eksportir dijadwalkan mulai 15 Desember 2026.",
+          "source_urls": [
+            "https://www.antaranews.com/berita/5882603/dsi-pastikan-persiapan-nadi-berjalan-sesuai-rencana"
+          ]
+        },
+        {
+          "claim": "DSI menyebut sekitar 110 dari 550 eksportir telah terdaftar, lebih dari 500 kontrak telah diunggah, dan cakupan nilai PEB sekitar 77 persen.",
+          "source_urls": [
+            "https://www.antaranews.com/berita/5882603/dsi-pastikan-persiapan-nadi-berjalan-sesuai-rencana"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.ekon.go.id/publikasi/detail/7204/perluas-fleksibilitas-dhe-sda-dan-siapkan-go-live-portal-dsi-pemerintah-pastikan-ekspor-tetap-lancar",
+          "publisher": "Kementerian Koordinator Bidang Perekonomian",
+          "accessed_at": "2026-12-01T20:48:00+07:00"
+        },
+        {
+          "url": "https://www.kemendag.go.id/berita/siaran-pers/kebijakan-tata-kelola-ekspor-sda-akan-berlaku-mendag-busan-tekankan-aktivitas-ekspor-tetap-sama",
+          "publisher": "Kementerian Perdagangan RI",
+          "accessed_at": "2026-12-01T20:48:00+07:00"
+        },
+        {
+          "url": "https://www.antaranews.com/berita/5882603/dsi-pastikan-persiapan-nadi-berjalan-sesuai-rencana",
+          "publisher": "ANTARA",
+          "accessed_at": "2026-12-01T20:48:00+07:00"
+        }
+      ],
+      "practical_impact": "Eksportir batu bara, CPO dan ferroalloy perlu menyiapkan akun, kontrak, data perizinan, dan koordinasi dengan PPJK.",
+      "content_angle": "Berita 5W1H dan panduan persiapan eksportir. Memisahkan jadwal rencana dari status operasional yang benar-benar terverifikasi.",
+      "keyword_intent": "NADI Danantara 2027; portal ekspor batu bara sawit ferroalloy; registrasi eksportir NADI",
+      "editorial_status": "verified",
+      "content_status": "drafted",
+      "published_url": null,
+      "recheck_after": "2026-12-02",
+      "cms_id": "portal-nadi-ekspor-batu-bara-sawit-ferroalloy-januari-2027",
+      "intended_publish_at": "2026-12-02T11:30:00+07:00",
+      "publishing_state": "draft_only_manual_publish_required",
+      "image_status": "needs_licensed_cover",
+      "image_note": "Berita belum boleh diterbitkan tanpa foto jurnalistik atau foto ilustrasi stok berlisensi komersial yang relevan, metadata kredit, caption, dan WebP 16:9."
+    }
+  ]
+}
