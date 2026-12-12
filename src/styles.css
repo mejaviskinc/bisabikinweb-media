@@ -47,3 +47,13 @@
 .site-header{position:relative!important;z-index:2147483000!important;isolation:isolate}
 .site-header .masthead,.site-header .nav-rail{position:relative;z-index:1}
 .site-header .mediaweb-wordmark,.site-header .mediaweb-wordmark img{position:relative;z-index:2}
+
+/* Clearly labelled in-feed advertising, inserted between news cards. */
+.infeed-ad{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:148px;padding:26px 30px;background:linear-gradient(115deg,var(--soft),var(--paper));border:1px solid var(--hair);border-left:4px solid var(--green);border-radius:4px;color:var(--ink)}
+.infeed-ad-copy{min-width:0}
+.infeed-ad-label{display:inline-block;margin-bottom:10px;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.18em}
+.infeed-ad-copy strong{display:block;font:800 clamp(20px,2.4vw,29px)/1.12 var(--display);letter-spacing:-.045em}
+.infeed-ad-copy p{margin:9px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
+.infeed-ad-cta{flex:none;display:inline-flex;align-items:center;gap:14px;padding:13px 17px;background:var(--ink);color:var(--paper);font-size:11px;font-weight:850;border-radius:3px}
+.infeed-ad-cta:hover{background:var(--green);color:#111}
+@media(max-width:650px){.infeed-ad{align-items:flex-start;flex-direction:column;gap:15px;padding:21px}.infeed-ad-copy strong{font-size:22px}.infeed-ad-cta{padding:12px 15px}}
