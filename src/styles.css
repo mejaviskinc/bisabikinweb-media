@@ -41,3 +41,9 @@
 .ad-placeholder .ad-cta:hover{background:var(--green);color:#151515;}
 @media(max-width:980px){.ad-placeholder{display:flex;grid-column:1/-1;margin-top:0;padding:20px;}}
 @media(max-width:650px){.ad-placeholder{gap:12px;padding:19px;margin-top:8px}.ad-placeholder strong{font-size:24px}.ad-placeholder p{font-size:11px}}
+
+
+/* Keep the Media Web masthead and brand mark above injected ad layers. */
+.site-header{position:relative!important;z-index:2147483000!important;isolation:isolate}
+.site-header .masthead,.site-header .nav-rail{position:relative;z-index:1}
+.site-header .mediaweb-wordmark,.site-header .mediaweb-wordmark img{position:relative;z-index:2}
