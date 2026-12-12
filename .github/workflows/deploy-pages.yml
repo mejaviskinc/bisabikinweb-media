@@ -46,9 +46,7 @@ jobs:
         run: |
           test -f dist/index.html
           test -f dist/CNAME
-          test -s dist/sw.js
-          grep -q 'zoneId.*12480213' dist/sw.js
-          grep -q 'navigator.serviceWorker.register("/sw.js"' dist/index.html
+          grep -q 'data-zone="323578"' dist/index.html
           test -f dist/admin/index.html
           test -s dist/admin/admin.js
           test -s dist/admin/config.js
