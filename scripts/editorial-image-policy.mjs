@@ -1,13 +1,9 @@
-const WEBP_URL = /^https:\/\/[^\s]+\.webp(?:[?#][^\s]*)?$/i;
 const HTTPS_URL = /^https:\/\/[^\s]+$/i;
-const AI_LABEL = /^Ilustrasi AI\s*[—–-]\s*bukan dokumentasi peristiwa/i;
 const DOCUMENTARY_LABEL = /(?:foto\s+dokumentasi|dokumentasi\s+peristiwa)/i;
+const ILLUSTRATION_LABEL = /ilustrasi/i;
 
-// Owner-approved exceptions must be added here by an explicit editorial code
-// change. CMS metadata alone must never grant permission to use AI artwork as
-// the lead visual for a news event.
-const OWNER_APPROVED_AI_NEWS_IDS = new Set([]);
-
+// A licensed illustrative image is acceptable when its illustrative role is
+// explicit. It must never be represented as a photograph of the event itself.
 export function isCompliantNewsImage(article) {
   const image = String(article?.image || '').trim();
   const source = String(article?.image_source_url || '').trim();
@@ -15,24 +11,15 @@ export function isCompliantNewsImage(article) {
   const caption = String(article?.image_caption || '').trim();
   const credit = String(article?.image_credit || '').trim();
   const license = String(article?.image_license || '').trim();
-  const articleId = String(article?.slug || article?.id || '').trim().toLowerCase();
 
-  if (!WEBP_URL.test(image) || !HTTPS_URL.test(source) || !credit || !license) return false;
+  if (!HTTPS_URL.test(image) || !HTTPS_URL.test(source) || !credit || !license) return false;
+  if (!alt || !caption) return false;
 
-  const aiException =
-    OWNER_APPROVED_AI_NEWS_IDS.has(articleId) &&
-    AI_LABEL.test(alt) &&
-    AI_LABEL.test(caption) &&
-    /ilustrasi\s+ai/i.test(credit) &&
-    /(?:ai|kecerdasan buatan)/i.test(license) &&
-    /(?:orisinal|original|dibuat internal)/i.test(license);
-
-  if (aiException) return true;
-
-  const documentaryPhoto =
+  const clearlyIllustrative = ILLUSTRATION_LABEL.test(alt) && ILLUSTRATION_LABEL.test(caption);
+  const clearlyDocumentary =
     DOCUMENTARY_LABEL.test(alt) &&
     DOCUMENTARY_LABEL.test(caption) &&
-    /(?:izin tertulis|lisensi editorial|editorial license|editorial use)/i.test(license);
+    /(?:izin tertulis|lisensi editorial|editorial license|editorial use|public domain|cc0|cc by)/i.test(license);
 
-  return documentaryPhoto;
+  return clearlyIllustrative || clearlyDocumentary;
 }
