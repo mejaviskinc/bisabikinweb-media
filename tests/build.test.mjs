@@ -33,6 +33,10 @@ test('portal media memiliki arsip, RSS, dan halaman transparansi redaksi',async(
   }
   assert.match(await read('feed.xml'),/<rss version="2.0">/);
   assert.match(await read('arsip/index.html'),/Arsip berita/);
+  const home=await read('index.html');
+  assert.match(home,/RUANG IKLAN/);
+  assert.match(home,/href="\\/pasang-iklan\\/"/);
+  assert.equal((home.match(/data-zone="323578"/g)||[]).length,1);
   assert.ok((await read('index.html')).includes('href="/feed.xml"'));
   await assert.rejects(access(join(root,'dist/news-sitemap.xml')));
 });
