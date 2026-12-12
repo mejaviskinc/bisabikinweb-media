@@ -4,7 +4,7 @@ import { isCompliantNewsImage } from '../scripts/editorial-image-policy.mjs';
 
 const licensedDocumentaryPhoto = {
   id: 'licensed-documentary-photo',
-  image: 'https://cdn.example.org/news/event-photo.webp',
+  image: 'https://cdn.example.org/news/event-photo.jpg',
   image_alt: 'Foto dokumentasi peristiwa penyerahan hasil ekspor di pelabuhan.',
   image_caption: 'Foto dokumentasi peristiwa penyerahan hasil ekspor di pelabuhan.',
   image_credit: 'Foto: Redaksi / Humas penyelenggara',
@@ -12,17 +12,19 @@ const licensedDocumentaryPhoto = {
   image_source_url: 'https://example.org/press-release/event-photo'
 };
 
-test('licensed documentary WebP with permission metadata can be indexed', () => {
+test('licensed documentary photo with permission metadata can be indexed', () => {
   assert.equal(isCompliantNewsImage(licensedDocumentaryPhoto), true);
 });
 
-test('generic stock illustration is not documentary news evidence', () => {
+test('licensed stock illustration is eligible when its illustrative role is explicit', () => {
   assert.equal(isCompliantNewsImage({
     ...licensedDocumentaryPhoto,
     image_alt: 'Foto ilustrasi kegiatan usaha kecil.',
     image_caption: 'Foto ilustrasi konteks umum, bukan dokumentasi peristiwa spesifik.',
-    image_license: 'Pexels License: penggunaan komersial sesuai ketentuan Pexels.'
-  }), false);
+    image_credit: 'Kampus Production / Pexels',
+    image_license: 'Pexels License: penggunaan komersial sesuai ketentuan Pexels.',
+    image_source_url: 'https://www.pexels.com/photo/example'
+  }), true);
 });
 
 test('SVG editorial graphics are not eligible for indexable news', () => {
@@ -36,7 +38,7 @@ test('SVG editorial graphics are not eligible for indexable news', () => {
   }), false);
 });
 
-test('AI exception is blocked unless the article ID is explicitly owner-approved in code', () => {
+test('AI lead illustrations remain excluded until explicitly owner-approved', () => {
   const ai = {
     id: 'not-owner-approved-news',
     image: 'https://media.example.org/news/illustration.webp',
