@@ -131,7 +131,7 @@ function shell({title,description,path='/',content,article=null,indexable=INDEXA
   const websiteSchema = {'@type':'WebSite','@id':ORIGIN+'/#website',name:website,alternateName:['MWI','Media BisaBikinWeb'],url:ORIGIN+'/',inLanguage:'id-ID',publisher:{'@id':ORIGIN+'/#publisher'}};
   const pageSchema = {'@type':'WebPage','@id':canonical+'#webpage',url:canonical,name:full,description,inLanguage:'id-ID',isPartOf:{'@id':ORIGIN+'/#website'},publisher:{'@id':ORIGIN+'/#publisher'}};
   const schemas = article && indexable&&!article.demo ? [{
-    '@context':'https://schema.org','@type':article.content_type==='news'?'NewsArticle':'Article',
+    '@context':'https://schema.org','@type':article.content_type==='news'?'NewsArticle':'BlogPosting',
     '@id':canonical+'#article',headline:article.title.slice(0,110),description:article.excerpt,
     articleSection:article.category,inLanguage:'id-ID',datePublished:article.published_at,dateModified:article.updated_at||article.published_at,
     image:article.image?[article.image]:undefined,
