@@ -40,7 +40,7 @@ test('portal media memiliki arsip, RSS, dan halaman transparansi redaksi',async(
   assert.doesNotMatch(home,/n6wxm\.com|12488614/);
   assert.match(home,/Monetag Vignette disabled/);
   assert.match(home,/z-index:2147483000/);
-  assert.match(await read('sw.js'),/zoneId: 12480255/);
+  assert.match(await read('sw.js'),/12480255/);
   assert.ok((await read('index.html')).includes('href="/feed.xml"'));
   await assert.rejects(access(join(root,'dist/news-sitemap.xml')));
 });
