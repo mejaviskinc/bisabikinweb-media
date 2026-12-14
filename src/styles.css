@@ -389,3 +389,13 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
  .monetag-slot.is-filled{min-height:100px}
  .article-ad-slot.monetag-placement{margin:20px 0;padding:10px 0}
 }
+
+
+/* Monetag in-feed only: keep ad content inside the reserved news-feed slot. */
+.infeed-ad.monetag-placement{display:block;grid-column:1/-1;min-height:112px;margin:12px 0;padding:12px 0;border-block:1px solid var(--hair);background:transparent}
+.infeed-ad .monetag-slot{display:block;width:100%;min-height:90px;max-width:100%;overflow:hidden;position:relative;isolation:isolate}
+.infeed-ad .monetag-slot iframe,.infeed-ad .monetag-slot ins,.infeed-ad .monetag-slot img{max-width:100%!important}
+@media(max-width:650px){
+ .infeed-ad.monetag-placement{min-height:100px;margin:8px 0;padding:8px 0}
+ .infeed-ad .monetag-slot{min-height:84px}
+}
