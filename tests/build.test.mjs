@@ -38,7 +38,7 @@ test('portal media memiliki arsip, RSS, dan halaman transparansi redaksi',async(
   assert.ok(home.includes('href="/pasang-iklan/"'));
   assert.match(home,/3nbf4\.com\/88\/tag\.min\.js/);
   assert.doesNotMatch(home,/n6wxm\.com|12488614/);
-  assert.match(home,/Monetag Vignette disabled/);
+  assert.match(home,/Verified Monetag MultiTag active/);
   assert.match(home,/z-index:2147483000/);
   assert.match(home,/<script src="https:\/\/3nbf4\.com\/88\/tag\.min\.js" data-zone="12480257" async data-cfasync="false"><\/script>/);
   assert.doesNotMatch(home,/quge5\.com|323578|12488836|12488838|nap5k\.com|5gvci\.com/);
