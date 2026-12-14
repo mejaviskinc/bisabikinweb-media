@@ -47,9 +47,11 @@ jobs:
           test -f dist/index.html
           test -f dist/CNAME
           ! grep -q 'quge5.com\|323578\|bbMonetagZone' dist/index.html
-          grep -q 'n6wxm.com' dist/index.html
-          grep -q '12488614' dist/index.html
-          grep -q 'Monetag display ads are paused until a verified in-page banner zone is configured' dist/index.html
+          ! grep -q 'n6wxm.com\|12488614' dist/index.html
+          grep -q 'Monetag Vignette disabled' dist/index.html
+          grep -q 'z-index:2147483000' dist/index.html
+          test -s dist/sw.js
+          grep -q 'zoneId: 12480255' dist/sw.js
           test -f dist/admin/index.html
           test -s dist/admin/admin.js
           test -s dist/admin/config.js
