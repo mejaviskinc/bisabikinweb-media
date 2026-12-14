@@ -11,7 +11,7 @@ const INDEXABLE = process.env.MEDIA_INDEXABLE === 'true';
 const supabaseUrl = (process.env.PUBLIC_SUPABASE_URL || '').trim().replace(/\/$/, '');
 const supabaseKey = (process.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || '').trim();
 const adsenseClientId = (process.env.ADSENSE_CLIENT_ID || '').trim();
-if (adsenseClientId && !/^ca-pub-\\d{16}$/.test(adsenseClientId)) throw new Error('ADSENSE_CLIENT_ID harus berupa ID ca-pub- diikuti 16 digit.');
+if (adsenseClientId && !/^ca-pub-\d{16}$/.test(adsenseClientId)) throw new Error('ADSENSE_CLIENT_ID harus berupa ID ca-pub- diikuti 16 digit.');
 const categories = ['Nasional','Ekonomi','Bisnis','Politik','Pemerintahan','Teknologi','Internasional','Pendidikan','Lifestyle','Olahraga','Otomotif','Hiburan','Opini','Digital','Ekspor'];
 const slugify = str => String(str).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const esc = v => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -261,7 +261,7 @@ await write('favicon.svg',`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 
   <path fill="#080F1D" d="M29 29.5a2.8 2.8 0 0 1 4.2-2.4l9.3 5.4a2.8 2.8 0 0 1 0 4.9l-9.3 5.4a2.8 2.8 0 0 1-4.2-2.4z"/>
 </svg>`);
 await write('robots.txt',`User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /kontributor/\n${INDEXABLE&&!usingDemo?'Sitemap: '+ORIGIN+'/sitemap.xml\nSitemap: '+ORIGIN+'/news-sitemap.xml\n':''}`);
-if (adsenseClientId) await write('ads.txt', `google.com, ${adsenseClientId.replace(/^ca-/,'')}, DIRECT, f08c47fec0942fa0\\n`);
+if (adsenseClientId) await write('ads.txt', `google.com, ${adsenseClientId.replace(/^ca-/,'')}, DIRECT, f08c47fec0942fa0\n`);
 await write('CNAME','media.bisabikinweb.site\n');
 // Monetag MultiTag master zone 12480257 requires its exact root service worker on HTTPS.
 await write('sw.js', `self.options = {
