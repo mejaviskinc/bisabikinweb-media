@@ -399,3 +399,13 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
  .infeed-ad.monetag-placement{min-height:100px;margin:8px 0;padding:8px 0}
  .infeed-ad .monetag-slot{min-height:84px}
 }
+
+/* Direct sponsor banner in the existing sidebar advertising area. */
+.sponsor-banner-area{display:flex!important;gap:12px;margin-top:26px;min-height:0;padding:16px;background:var(--paper);color:var(--ink);border:1px solid var(--hair);border-top:3px solid var(--green);border-radius:4px;}
+.sponsor-banner-area .ad-kicker{font-size:9px;letter-spacing:.16em;font-weight:900;color:var(--muted);}
+.sponsor-banner-link{display:block;width:100%;overflow:hidden;border-radius:3px;}
+.sponsor-banner-link img{display:block;width:100%;height:auto;aspect-ratio:12/5;object-fit:cover;}
+.sponsor-banner-area .ad-cta{display:inline-flex;align-items:center;justify-content:center;width:100%;padding:11px 13px;background:var(--ink);color:var(--paper);font-size:11px;font-weight:850;border-radius:3px;}
+.sponsor-banner-area .ad-cta:hover{background:var(--green);color:#151515;}
+@media(max-width:980px){.sponsor-banner-area{display:flex!important;grid-column:1/-1;margin-top:0;padding:14px;}}
+@media(max-width:650px){.sponsor-banner-area{padding:12px;gap:10px;}}
