@@ -36,7 +36,7 @@ test('portal media memiliki arsip, RSS, dan halaman transparansi redaksi',async(
   const home=await read('index.html');
   assert.match(home,/RUANG IKLAN/);
   assert.ok(home.includes('href="/pasang-iklan/"'));
-  assert.doesNotMatch(home,/n6wxm\\.com|quge5\\.com|12488614|323578|bbMonetagZone/);
+  assert.doesNotMatch(home,/n6wxm\.com|quge5\.com|12488614|323578|bbMonetagZone/);
   assert.match(home,/Monetag display ads are paused until a verified in-page banner zone is configured/);
   assert.ok((await read('index.html')).includes('href="/feed.xml"'));
   await assert.rejects(access(join(root,'dist/news-sitemap.xml')));
