@@ -147,7 +147,7 @@ function shell({title,description,path='/',content,article=null,indexable=INDEXA
 function lineHeader(label,title,more=''){return `<div class="section-heading"><div><span class="eyebrow">${esc(label)}</span><h2>${esc(title)}</h2></div>${more?`<a class="section-link" href="${more}">Lihat semua ${icon('arrow',18)}</a>`:''}</div>`}
 function feedCards(list){
  const cards=list.map(a=>card(a));
- if(list.length>4) cards.splice(4,0,`<aside class="infeed-ad monetag-placement" aria-label="Iklan"><span class="monetag-placement-label">IKLAN</span><div class="monetag-slot" data-monetag-slot="infeed"><script src="https://5gvci.com/act/files/tag.min.js?z=12488838" data-cfasync="false" async></script></div></aside>`);
+ if(list.length>4) cards.splice(4,0,`<aside class="infeed-ad monetag-placement" aria-label="Iklan"><span class="monetag-placement-label">RUANG IKLAN</span><div class="monetag-slot" data-monetag-slot="infeed"><script src="https://5gvci.com/act/files/tag.min.js?z=12488838" data-cfasync="false" async></script></div></aside>`);
  return cards.join('');
 }
 const top = articles[0];
