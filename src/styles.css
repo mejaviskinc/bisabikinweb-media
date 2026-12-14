@@ -368,3 +368,24 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
  .latest-news-banner h2{font-size:21px}
  .latest-news-banner .latest-news-caption{width:100%;margin-left:0;font-size:10px}
 }
+
+
+/* Monetag placements: restrained, responsive, and never layered over editorial UI. */
+.monetag-placement{box-sizing:border-box;min-width:0}
+.monetag-placement-label{display:block;margin:0 0 8px;color:#8b8b8b;font-size:9px;font-weight:800;letter-spacing:.14em;text-align:center}
+.monetag-slot{display:none;box-sizing:border-box;width:100%;min-width:0;overflow:hidden;text-align:center}
+.monetag-slot.is-filled{display:block;min-height:90px}
+.monetag-slot iframe,.monetag-slot ins,.monetag-slot img{display:block;max-width:100%;margin-inline:auto;border:0}
+.monetag-slot iframe{max-width:100%!important}
+.infeed-ad.monetag-placement{grid-column:1/-1;display:none;min-height:0;margin:10px 0;padding:12px 0;background:transparent;border:0;box-shadow:none}
+.infeed-ad.monetag-placement:has(.monetag-slot.is-filled){display:block}
+.infeed-ad.monetag-placement .monetag-slot.is-filled{max-width:100%;margin:0 auto}
+.ad-placeholder.monetag-placement{display:none}
+.ad-placeholder.monetag-placement:has(.monetag-slot.is-filled){display:block}
+.article-ad-slot.monetag-placement{display:none;margin:26px 0;padding:12px 0;border-top:1px solid #e8e8e8;border-bottom:1px solid #e8e8e8}
+.article-ad-slot.monetag-placement:has(.monetag-slot.is-filled){display:block}
+.article-ad-slot .monetag-slot.is-filled{max-width:100%;margin:0 auto}
+@media(max-width:650px){
+ .monetag-slot.is-filled{min-height:100px}
+ .article-ad-slot.monetag-placement{margin:20px 0;padding:10px 0}
+}
