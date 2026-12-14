@@ -117,3 +117,11 @@ test('AdSense readiness includes publisher ID validation, ads.txt, and privacy d
   assert.match(privacy,/adssettings\.google\.com/);
   assert.match(privacy,/cookie/i);
 });
+
+test('AdSense publisher account meta tag and ads.txt are emitted in build output',async()=>{
+  const html=await read('index.html');
+  const ads=await read('ads.txt');
+  assert.match(html,/<meta name="google-adsense-account" content="ca-pub-9568884120945028">/);
+  assert.match(html,/adsbygoogle\.js\?client=ca-pub-9568884120945028/);
+  assert.equal(ads.trim(),'google.com, pub-9568884120945028, DIRECT, f08c47fec0942fa0');
+});
