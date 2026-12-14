@@ -140,3 +140,10 @@ Kolom body pada lima record original tersimpan sebagai string JSON yang berisi a
 - Status manifest produksi kini melaporkan `mirror_filter_applied=true` dan workflow menolak build jika flag tersebut tidak true. Ini memperbaiki ketidaksesuaian sebelumnya ketika adapter sudah memfilter mirror tetapi manifest menyatakan `false`.
 - Workflow terbaru 46646949888 berhasil: `npm test` 24/24, production build, validasi `mirror_filter_applied=true` dan `mirror_articles_included=0`, upload artifact, serta GitHub Pages deploy. Artifact ID 15487398812, SHA-256 `c74dd2578ed2ad4df6892c14b78d167725c39106d0d5c935865295b2644d7f96`. Build berisi 0 artikel terbit dan 0 route mirror.
 - Saat snapshot ini dibuat, tidak ada artikel original yang boleh diterbitkan otomatis. Enam original tetap draft/nonaktif sampai gambar dan QA memenuhi kebijakan.
+
+
+## Standar penempatan iklan
+
+- Iklan sponsor langsung ditampilkan sebagai kartu in-feed yang diberi label `IKLAN` dan ditempatkan di antara berita, bukan di atas identitas portal.
+- Monetag overlay/vignette tidak dimuat sampai tersedia zona display in-page yang jenis formatnya terverifikasi. Zona Monetag yang terdaftar saat audit memakai format Push/Onclick, sehingga tidak boleh diasumsikan sebagai banner in-page.
+- Jangan menambahkan loader Monetag kedua di dashboard, template artikel, atau homepage. Header dan wordmark harus tetap bebas dari lapisan iklan.
