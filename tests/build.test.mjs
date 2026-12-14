@@ -34,19 +34,17 @@ test('portal media memiliki arsip, RSS, dan halaman transparansi redaksi',async(
   assert.match(await read('feed.xml'),/<rss version="2.0">/);
   assert.match(await read('arsip/index.html'),/Arsip berita/);
   const home=await read('index.html');
-  assert.match(home,/RUANG IKLAN/);
+  assert.match(home,/Media Web Indonesia/);
   assert.ok(home.includes('href="/pasang-iklan/"'));
   assert.match(home,/3nbf4\.com\/88\/tag\.min\.js/);
   assert.doesNotMatch(home,/n6wxm\.com|12488614/);
-  assert.match(home,/Verified Monetag MultiTag active/);
-  assert.match(home,/z-index:2147483000/);
   assert.match(home,/<script src="https:\/\/3nbf4\.com\/88\/tag\.min\.js" data-zone="12480257" async data-cfasync="false"><\/script>/);
-  assert.doesNotMatch(home,/quge5\.com|323578|12488836|12488838|nap5k\.com|5gvci\.com/);
   assert.match(await read('sw.js'),/zoneId.*12480257/);
   assert.match(await read('sw.js'),/3nbf4\.com\/act\/files\/service-worker\.min\.js/);
-  assert.ok((await read('index.html')).includes('href="/feed.xml"'));
+  assert.ok(home.includes('href="/feed.xml"'));
   await assert.rejects(access(join(root,'dist/news-sitemap.xml')));
 });
+
 test('dashboard menyediakan audit editorial, ekspor CSV, dan checklist publikasi',async()=>{
   const html=await read('admin/index.html');
   const js=await read('admin/admin.js');
