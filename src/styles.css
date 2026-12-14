@@ -272,3 +272,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
  .filter-form button{padding:10px 12px;font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Correct wordmark sizing for the actual header asset. */
+.mediaweb-wordmark img{display:block;width:218px;height:auto;max-height:72px;object-fit:contain;object-position:left center}
+@media(max-width:650px){.mediaweb-wordmark img{width:158px;max-height:54px}}
