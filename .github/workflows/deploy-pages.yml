@@ -46,7 +46,7 @@ jobs:
         run: |
           test -f dist/index.html
           test -f dist/CNAME
-          grep -q 'data-zone="12488614"' dist/index.html
+          grep -q 'setAttribute("data-zone","12488614")' dist/index.html
           grep -q 'n6wxm.com/vignette.min.js' dist/index.html
           ! grep -q 'quge5.com\|323578' dist/index.html
           test -f dist/admin/index.html
