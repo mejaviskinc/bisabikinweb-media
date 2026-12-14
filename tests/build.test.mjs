@@ -106,3 +106,14 @@ test('production renderer includes published mirror articles but keeps their pag
 test('original editorial WebP assets are copied into the static site output', async () => {
   await access(join(root,'dist/images/editorial/whatsapp-business-auto-reply-meta-business-agent-2026.webp'));
 });
+
+test('AdSense readiness includes publisher ID validation, ads.txt, and privacy disclosures',async()=>{
+  const source=await readFile(join(root,'scripts/build.mjs'),'utf8');
+  const privacy=await read('privasi/index.html');
+  assert.ok(source.includes(String.raw`!/^ca-pub-\d{16}$/`),'publisher ID must validate exactly 16 digits');
+  assert.ok(source.includes(String.raw`DIRECT, f08c47fec0942fa0\n`),'ads.txt must include a line ending');
+  assert.match(privacy,/Google AdSense/);
+  assert.match(privacy,/policies\.google\.com\/technologies\/ads/);
+  assert.match(privacy,/adssettings\.google\.com/);
+  assert.match(privacy,/cookie/i);
+});
