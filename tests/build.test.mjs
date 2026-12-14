@@ -36,7 +36,7 @@ test('portal media memiliki arsip, RSS, dan halaman transparansi redaksi',async(
   const home=await read('index.html');
   assert.match(home,/RUANG IKLAN/);
   assert.ok(home.includes('href="/pasang-iklan/"'));
-  assert.equal((home.match(/data-zone="12488614"/g)||[]).length,1);
+  assert.equal((home.match(/setAttribute\("data-zone","12488614"\)/g)||[]).length,1);
   assert.match(home,/https:\/\/n6wxm\.com\/vignette\.min\.js/);
   assert.doesNotMatch(home,/quge5\.com|323578/);
   assert.equal((home.match(/bbMonetagZone/g)||[]).length,1);
