@@ -36,11 +36,8 @@ test('portal media memiliki arsip, RSS, dan halaman transparansi redaksi',async(
   const home=await read('index.html');
   assert.match(home,/Media Web Indonesia/);
   assert.ok(home.includes('href="/pasang-iklan/"'));
-  assert.match(home,/3nbf4\.com\/88\/tag\.min\.js/);
-  assert.doesNotMatch(home,/n6wxm\.com|12488614/);
-  assert.match(home,/<script src="https:\/\/3nbf4\.com\/88\/tag\.min\.js" data-zone="12480257" async data-cfasync="false"><\/script>/);
-  assert.match(await read('sw.js'),/zoneId.*12480257/);
-  assert.match(await read('sw.js'),/3nbf4\.com\/act\/files\/service-worker\.min\.js/);
+  assert.doesNotMatch(home,/monetag|3nbf4\.com|quge5\.com|nap5k\.com|n6wxm\.com|5gvci\.com/i);
+  await assert.rejects(access(join(root,'sw.js')));
   assert.ok(home.includes('href="/feed.xml"'));
   await assert.rejects(access(join(root,'dist/news-sitemap.xml')));
 });
