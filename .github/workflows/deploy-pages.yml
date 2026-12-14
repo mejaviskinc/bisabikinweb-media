@@ -50,8 +50,8 @@ jobs:
           ! grep -q 'n6wxm.com\|12488614' dist/index.html
           grep -q 'Monetag Vignette disabled' dist/index.html
           grep -q 'z-index:2147483000' dist/index.html
-          grep -q 'https://quge5.com/88/tag.min.js' dist/index.html
-          grep -q 'data-zone="323578"' dist/index.html
+          grep -q 'https://3nbf4.com/88/tag.min.js' dist/index.html
+          grep -q 'data-zone="12480257"' dist/index.html
           ! grep -q '12488836\|12488838\|nap5k.com\|5gvci.com' dist/index.html
           test ! -e dist/sw.js
           test -f dist/admin/index.html
