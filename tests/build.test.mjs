@@ -37,9 +37,10 @@ test('portal media memiliki arsip, RSS, dan halaman transparansi redaksi',async(
   assert.match(home,/RUANG IKLAN/);
   assert.ok(home.includes('href="/pasang-iklan/"'));
   assert.doesNotMatch(home,/quge5\.com|323578|bbMonetagZone/);
-  assert.match(home,/n6wxm\.com/);
-  assert.match(home,/12488614/);
-  assert.match(home,/Monetag display ads are paused until a verified in-page banner zone is configured/);
+  assert.doesNotMatch(home,/n6wxm\.com|12488614/);
+  assert.match(home,/Monetag Vignette disabled/);
+  assert.match(home,/z-index:2147483000/);
+  assert.match(await read('sw.js'),/zoneId: 12480255/);
   assert.ok((await read('index.html')).includes('href="/feed.xml"'));
   await assert.rejects(access(join(root,'dist/news-sitemap.xml')));
 });
