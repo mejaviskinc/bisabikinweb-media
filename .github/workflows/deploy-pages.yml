@@ -48,12 +48,14 @@ jobs:
           test -f dist/CNAME
           ! grep -q 'quge5.com\|323578\|bbMonetagZone' dist/index.html
           ! grep -q 'n6wxm.com\|12488614' dist/index.html
-          grep -q 'Monetag Vignette disabled' dist/index.html
+          grep -q 'Verified Monetag MultiTag active' dist/index.html
           grep -q 'z-index:2147483000' dist/index.html
           grep -q 'https://3nbf4.com/88/tag.min.js' dist/index.html
           grep -q 'data-zone="12480257"' dist/index.html
-          ! grep -q '12488836\|12488838\|nap5k.com\|5gvci.com' dist/index.html
-          test ! -e dist/sw.js
+          ! grep -q 'quge5.com\\|323578\\|12488836\\|12488838\\|nap5k.com\\|5gvci.com' dist/index.html
+          test -s dist/sw.js
+          grep -q 'zoneId.*12480257' dist/sw.js
+          grep -q '3nbf4.com/act/files/service-worker.min.js' dist/sw.js
           test -f dist/admin/index.html
           test -s dist/admin/admin.js
           test -s dist/admin/config.js
