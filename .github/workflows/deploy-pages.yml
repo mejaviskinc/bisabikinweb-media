@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '31 * * * *'
+    - cron: '0 2 * * *' # Daily editorial refresh at 09:00 WIB
+    - cron: '31 * * * *' # Existing hourly refresh retained
 permissions:
   contents: read
 concurrency:
