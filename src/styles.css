@@ -407,3 +407,26 @@ html,body{max-width:100%;overflow-x:clip}
 .adsterra-desktop-large .adsterra-banner-frame{width:300px;max-width:100%;min-height:250px;margin-inline:auto;}
 .adsterra-desktop-large iframe{display:block;width:300px;max-width:100%;height:250px;margin-inline:auto;border:0;}
 @media(max-width:980px){.adsterra-desktop-large{display:none!important}}
+
+/* Responsive stability guard for third-party ad creatives. */
+.adsterra-placement,
+.adsterra-placement *,
+.adsterra-banner-frame,
+.top-ad-reservation,
+.top-ad-reservation *{box-sizing:border-box;min-width:0;max-width:100%}
+.adsterra-placement{width:100%;overflow:hidden;contain:layout paint}
+.adsterra-banner-frame{width:100%;overflow:hidden}
+.adsterra-banner-frame iframe{display:block!important;width:100%!important;max-width:100%!important;margin-inline:auto!important;border:0!important}
+.top-ad-slot{contain:layout paint;overflow:hidden}
+@media(max-width:980px){
+ .adsterra-desktop-large,.adsterra-desktop-only,.adsterra-skyscraper{display:none!important}
+ .adsterra-top-desktop{display:none!important}
+ .adsterra-top-mobile{display:block!important;width:100%;max-width:320px;overflow:hidden}
+}
+@media(max-width:650px){
+ html,body{width:100%;max-width:100%;overflow-x:hidden}
+ .container{width:calc(100% - 28px);max-width:100%}
+ .top-ad-reservation,.top-ad-inner,.top-ad-slot{width:100%;max-width:100%;overflow:hidden}
+ .adsterra-placement{padding-inline:0;margin-inline:auto}
+ .adsterra-banner-frame iframe{height:auto;max-height:90px}
+}
