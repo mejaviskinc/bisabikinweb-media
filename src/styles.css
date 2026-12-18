@@ -400,3 +400,10 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
 /* Layout safety: ad frames and long third-party creatives must not widen the page. */
 html,body{max-width:100%;overflow-x:clip}
 .adsterra-placement,.adsterra-banner-frame,.top-ad-reservation,.top-ad-slot{min-width:0;max-width:100%;box-sizing:border-box}
+
+
+/* Large Adsterra formats are desktop-only; keep tablet and mobile layouts untouched. */
+.adsterra-desktop-large{display:block;width:100%;max-width:324px;margin:30px auto;}
+.adsterra-desktop-large .adsterra-banner-frame{width:300px;max-width:100%;min-height:250px;margin-inline:auto;}
+.adsterra-desktop-large iframe{display:block;width:300px;max-width:100%;height:250px;margin-inline:auto;border:0;}
+@media(max-width:980px){.adsterra-desktop-large{display:none!important}}
