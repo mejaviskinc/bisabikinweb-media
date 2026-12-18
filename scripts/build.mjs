@@ -27,8 +27,7 @@ const categoryUrl = c => `/kategori/${slugify(c)}/`;
 const isIndexableNews = a => INDEXABLE && !usingDemo && a.media_original === true && a.content_type === 'news' && a.published_at && Number.isFinite(Date.parse(a.published_at)) && Date.parse(a.published_at) <= Date.now() && isCompliantNewsImage(a) && Array.isArray(a.source_urls) && a.source_urls.some(url => /^https:\/\//i.test(String(url))) && !!a.editorial_checked_at;
 const substantiveMetrics = article => {
   const blocks = Array.isArray(article?.body) ? article.body : [];
-  const prose = blocks.flatMap(block => String(block ?? '').split(/\r?
-/))
+  const prose = blocks.flatMap(block => String(block ?? '').split(/\r?\n/))
     .filter(line => !/^\s*#{1,6}\s+/.test(line))
     .map(line => String(line).replace(/<[^>]*>/g, ' ').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`]/g, ' ').replace(/\s+/g, ' ').trim())
     .filter(line => line && !/^(sumber|referensi|keterangan gambar|image credit|foto)\b/i.test(line));
@@ -90,9 +89,7 @@ if (articles === null){
 }
 if (!Array.isArray(articles)) throw new Error('Article payload must be array');
 articles = articles.filter(a=>a && /^[a-z0-9][a-z0-9_-]{3,159}$/.test(a.slug) && a.title && categories.includes(a.category)).map(a=>({
-  ...a, body: Array.isArray(a.body) ? a.body : String(a.body||'').split(/
-\s*
-/).filter(Boolean), demo:usingDemo,
+  ...a, body: Array.isArray(a.body) ? a.body : String(a.body||'').split(/\n\s*\n/).filter(Boolean), demo:usingDemo,
 }));
 const seen = new Set();
 articles = articles.filter(a=>!seen.has(a.slug) && seen.add(a.slug));
@@ -198,8 +195,7 @@ function renderArticleBody(body){
   };
   const closeList=()=>{if(listType){html+='</'+listType+'>';listType='';}};
   for(const block of (Array.isArray(body)?body:[])){
-    for(const raw of String(block??'').split(/\r?
-/)){
+    for(const raw of String(block??'').split(/\r?\n/)){
       const line=raw.trim();
       if(!line){flushParagraph();closeList();continue;}
       const heading=/^(#{2,3})\s+(.+)$/.exec(line);
@@ -268,17 +264,9 @@ await write('favicon.svg',`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 
   <path fill="#B6FF00" d="M9 41h12l5 12 6-9 6 9 5-12h12l-5 12H39l-7-9-7 9H14z"/>
   <path fill="#080F1D" d="M29 29.5a2.8 2.8 0 0 1 4.2-2.4l9.3 5.4a2.8 2.8 0 0 1 0 4.9l-9.3 5.4a2.8 2.8 0 0 1-4.2-2.4z"/>
 </svg>`);
-await write('robots.txt',`User-agent: *
-Allow: /
-Disallow: /admin/
-Disallow: /kontributor/
-${INDEXABLE&&!usingDemo?'Sitemap: '+ORIGIN+'/sitemap.xml
-Sitemap: '+ORIGIN+'/news-sitemap.xml
-':''}`);
-if (adsenseClientId) await write('ads.txt', `google.com, ${adsenseClientId.replace(/^ca-/,'')}, DIRECT, f08c47fec0942fa0
-`);
-await write('CNAME','media.bisabikinweb.site
-');
+await write('robots.txt',`User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /kontributor/\n${INDEXABLE&&!usingDemo?'Sitemap: '+ORIGIN+'/sitemap.xml\nSitemap: '+ORIGIN+'/news-sitemap.xml\n':''}`);
+if (adsenseClientId) await write('ads.txt', `google.com, ${adsenseClientId.replace(/^ca-/,'')}, DIRECT, f08c47fec0942fa0\n`);
+await write('CNAME','media.bisabikinweb.site\n');
 await write('.nojekyll','');
 if(INDEXABLE&&!usingDemo){
  const locs=['/','/redaksi/','/pedoman-media-siber/','/kode-etik/','/koreksi/','/privasi/','/pasang-iklan/','/kerja-sama/','/kontak/',...categories.filter(c=>articles.some(a=>a.category===c&&isIndexableOriginal(a))).map(categoryUrl),...articles.filter(isIndexableOriginal).map(articleUrl)];
@@ -298,8 +286,7 @@ await write('editorial-status.json', JSON.stringify({
   published_original_slugs: articles.filter(article => article.media_original === true).map(article => article.slug),
   indexable_original_slugs: articles.filter(isIndexableOriginal).map(article => article.slug),
   non_indexable_original_slugs: articles.filter(article => article.media_original === true && !isIndexableOriginal(article)).map(article => article.slug)
-}, null, 2) + '
-');
+}, null, 2) + '\n');
 // The Media admin edits the isolated media_articles table.
 const editorConfig = process.env.MEDIA_CONTENT_SOURCE === 'media' ? (() => {
   return readFile(join(root, process.env.MEDIA_MAIN_CONFIG_PATH || 'source-main/static-source/lib/supabase.ts'), 'utf8')
