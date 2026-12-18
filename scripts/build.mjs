@@ -170,7 +170,7 @@ function shell({title,description,path='/',content,article=null,preloadImage=nul
 function lineHeader(label,title,more=''){return `<div class="section-heading"><div><span class="eyebrow">${esc(label)}</span><h2>${esc(title)}</h2></div>${more?`<a class="section-link" href="${more}">Lihat semua ${icon('arrow',18)}</a>`:''}</div>`}
 function feedCards(list){
  const cards=list.map(a=>card(a));
- if(adsterraEnabled && cards.length>2) cards.splice(3,0,adsterraNative());
+ if(adsterraEnabled) cards.splice(Math.min(3,cards.length),0,adsterraNative());
  return cards.join('');
 }
 const top = articles[0];
