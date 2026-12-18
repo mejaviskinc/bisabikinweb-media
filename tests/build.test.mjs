@@ -125,9 +125,9 @@ test('AdSense publisher account meta tag and ads.txt are emitted in build output
 test('Monetag zone 323576 is production-only and excluded from admin and contributor shells', async()=>{
   const source=await readFile(join(root,'scripts/build.mjs'),'utf8');
   const workflow=await readFile(join(root,'.github/workflows/deploy-pages.yml'),'utf8');
-  assert.match(source,/process\.env\.MEDIA_CONTENT_SOURCE === 'media'/);
-  assert.match(source,/<script src="https:\/\/quge5\.com\/88\/tag\.min\.js" data-zone="323576" async data-cfasync="false"><\\/script>/);
-  assert.match(source,/\$\{monetagTag\}<\\/body>/);
-  assert.match(workflow,/data-zone="323576"/);
-  assert.match(workflow,/dist\/admin\/index\.html dist\/kontributor\/index\.html/);
+  assert.ok(source.includes("process.env.MEDIA_CONTENT_SOURCE === 'media'"));
+  assert.ok(source.includes('<script src="https://quge5.com/88/tag.min.js" data-zone="323576" async data-cfasync="false"></script>'));
+  assert.ok(source.includes('${monetagTag}</body>'));
+  assert.ok(workflow.includes('data-zone="323576"'));
+  assert.ok(workflow.includes('dist/admin/index.html dist/kontributor/index.html'));
 });
