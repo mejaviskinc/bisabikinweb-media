@@ -147,7 +147,7 @@ test('paused advertising leaves a clean masthead with no reserved blank ad block
  const logo=html.indexOf('mediaweb-wordmark');
  assert.ok(strip>=0 && strip<logo,'news strip must precede the brand header');
  assert.doesNotMatch(html,/top-ad-reservation|Slot iklan banner/);
- assert.match(source,/\\.site-header\\{[^}]*z-index:15[^}]*\\}/);
+ assert.match(source,/\.site-header\{[^}]*z-index:15[^}]*\}/);
 });
 
 
