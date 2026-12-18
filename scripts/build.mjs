@@ -32,8 +32,11 @@ const adsterraTop = () => adsterraEnabled
   ? '<div class="adsterra-top-desktop">'+adsterraBanner(adsterraZones.desktop728x90,'')+'</div><div class="adsterra-top-mobile">'+adsterraBanner(adsterraZones.mobile320x50,'')+'</div>'
   : '<span>RUANG IKLAN</span><small>Banner responsif · Tidak menimpa logo atau navigasi</small>';
 const adsterraNative = () => adsterraEnabled ? '<div class="adsterra-placement adsterra-native" aria-label="Iklan"><span class="adsterra-label">IKLAN</span><script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/4e69ca0ccd412f47a9857fffc182a8c4"></script><div id="container-4e69ca0ccd412f47a9857fffc182a8c4"></div></div>' : '';
-// Social Bar is intentionally paused while fixed-overlay behavior is tested.
-const adsterraSocialBar = '';
+// Load Adsterra Social Bar only on desktop, after the reader has started scrolling.
+// The provider controls the final floating position; this avoids loading it over the masthead.
+const adsterraSocialBar = adsterraEnabled
+  ? '<script>(function(){var loaded=false;var desktop=window.matchMedia("(min-width: 981px)");if(!desktop.matches)return;function loadSocialBar(){if(loaded||window.scrollY<500)return;loaded=true;window.removeEventListener("scroll",loadSocialBar);var script=document.createElement("script");script.setAttribute("data-cfasync","false");script.src="https://bauval.org/14/7e8e5b578dae23c38c07330dae12a2f0";document.body.appendChild(script);}window.addEventListener("scroll",loadSocialBar,{passive:true});})();</script>'
+  : '';
 if (adsenseClientId && !/^ca-pub-\d{16}$/.test(adsenseClientId)) throw new Error('ADSENSE_CLIENT_ID harus berupa ID ca-pub- diikuti 16 digit.');
 const categories = ['Nasional','Ekonomi','Bisnis','Politik','Pemerintahan','Teknologi','Internasional','Pendidikan','Lifestyle','Olahraga','Otomotif','Hiburan','Opini','Digital','Ekspor'];
 const slugify = str => String(str).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
