@@ -158,3 +158,15 @@ test('SEO and performance: homepage preloads its LCP image, image dimensions are
  assert.doesNotMatch(home,/fonts\.googleapis\.com|fonts\.gstatic\.com/);
  assert.match(styles,/\.skip-link:focus/);
 });
+
+test('GEO metadata and geographic structured data identify the publisher location and national coverage',async()=>{
+ const html=await read('index.html');
+ assert.match(html,/<meta name="geo.region" content="ID-JT">/);
+ assert.match(html,/<meta name="geo.placename" content="Banyuurip, Purworejo, Jawa Tengah, Indonesia">/);
+ assert.match(html,/"@type":"Place"/);
+ assert.match(html,/"addressLocality":"Banyuurip"/);
+ assert.match(html,/"addressRegion":"Jawa Tengah"/);
+ assert.match(html,/"postalCode":"54171"/);
+ assert.match(html,/"spatialCoverage":\{"@type":"Country","name":"Indonesia"\}/);
+ assert.match(html,/"areaServed":\{"@type":"Country","name":"Indonesia"\}/);
+});
