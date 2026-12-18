@@ -47,7 +47,9 @@ jobs:
         run: |
           test -f dist/index.html
           test -f dist/CNAME
-          ! grep -Eiq 'monetag|3nbf4\\.com|quge5\\.com|nap5k\\.com|n6wxm\\.com|5gvci\\.com|12480257|12488614|323578' dist/index.html
+          grep -q 'src="https://quge5.com/88/tag.min.js" data-zone="323576" async data-cfasync="false"' dist/index.html
+          ! grep -Eiq '3nbf4\\.com|nap5k\\.com|n6wxm\\.com|5gvci\\.com|12480257|12488614|323578' dist/index.html
+          ! grep -Eiq 'quge5\\.com|data-zone="323576"' dist/admin/index.html dist/kontributor/index.html
           test ! -e dist/sw.js
           test -f dist/admin/index.html
           test -s dist/admin/admin.js
