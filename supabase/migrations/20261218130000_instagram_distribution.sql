@@ -90,3 +90,4 @@ with check (
     where lower(a.email) = lower((select auth.jwt() ->> 'email'))
   )
 );
+\nrevoke all on function public.media_instagram_mark_review() from public, anon, authenticated;\n
