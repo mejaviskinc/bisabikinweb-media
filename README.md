@@ -145,5 +145,6 @@ Kolom body pada lima record original tersimpan sebagai string JSON yang berisi a
 ## Standar penempatan iklan
 
 - Iklan sponsor langsung ditampilkan sebagai kartu in-feed yang diberi label `IKLAN` dan ditempatkan di antara berita, bukan di atas identitas portal.
-- Monetag overlay/vignette tidak dimuat sampai tersedia zona display in-page yang jenis formatnya terverifikasi. Zona Monetag yang terdaftar saat audit memakai format Push/Onclick, sehingga tidak boleh diasumsikan sebagai banner in-page.
-- Jangan menambahkan loader Monetag kedua di dashboard, template artikel, atau homepage. Header dan wordmark harus tetap bebas dari lapisan iklan.
+- Tag Monetag yang diberikan pemilik situs (`quge5.com/88/tag.min.js`, zone `323576`) dimuat satu kali pada halaman publik hasil build produksi. Tag tidak dimuat pada build demo, dashboard admin, atau portal kontributor.
+- Tag ini bukan slot banner in-feed; jangan mengklaimnya sebagai banner atau vignette. Format dan perilaku aktual harus dikonfirmasi di dashboard Monetag untuk zone tersebut. Header, wordmark, navigasi, dan area baca tidak diberi elemen iklan manual yang menutupi konten.
+- Jangan menambahkan loader Monetag kedua di dashboard, template artikel, atau homepage.
