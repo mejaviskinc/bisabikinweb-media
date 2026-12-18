@@ -131,3 +131,17 @@ test('Monetag zone 323576 is production-only and excluded from admin and contrib
   assert.ok(workflow.includes('data-zone="323576"'));
   assert.ok(workflow.includes('dist/admin/index.html dist/kontributor/index.html'));
 });
+
+
+test('top advertising reservation stays above the Media Web brand header',async()=>{
+ const html=await read('index.html');
+ const source=await readFile(join(root,'src/styles.css'),'utf8');
+ const ad=html.indexOf('top-ad-reservation');
+ const strip=html.indexOf('top-strip');
+ const logo=html.indexOf('mediaweb-wordmark');
+ assert.ok(ad>=0 && ad<strip && strip<logo,'ad reservation must precede the complete masthead');
+ assert.match(html,/aria-label="Slot iklan banner"/);
+ assert.match(source,/\.top-ad-slot\{[^}]*min-height:90px/s);
+ assert.match(source,/@media\(max-width:650px\)[\s\S]*?\.top-ad-slot\{[^}]*min-height:100px/s);
+ assert.match(source,/\.site-header\{z-index:15\}/);
+});
