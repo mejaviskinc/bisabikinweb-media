@@ -120,3 +120,14 @@ test('AdSense publisher account meta tag and ads.txt are emitted in build output
   assert.match(html,/adsbygoogle\.js\?client=ca-pub-9568884120945028/);
   assert.equal(ads.trim(),'google.com, pub-9568884120945028, DIRECT, f08c47fec0942fa0');
 });
+
+
+test('Monetag zone 323576 is production-only and excluded from admin and contributor shells', async()=>{
+  const source=await readFile(join(root,'scripts/build.mjs'),'utf8');
+  const workflow=await readFile(join(root,'.github/workflows/deploy-pages.yml'),'utf8');
+  assert.match(source,/process\.env\.MEDIA_CONTENT_SOURCE === 'media'/);
+  assert.match(source,/<script src="https:\/\/quge5\.com\/88\/tag\.min\.js" data-zone="323576" async data-cfasync="false"><\\/script>/);
+  assert.match(source,/\$\{monetagTag\}<\\/body>/);
+  assert.match(workflow,/data-zone="323576"/);
+  assert.match(workflow,/dist\/admin\/index\.html dist\/kontributor\/index\.html/);
+});
