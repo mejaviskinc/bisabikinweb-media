@@ -130,8 +130,10 @@ test('Adsterra zones are production-only and excluded from admin and contributor
   assert.ok(source.includes("const adsterraSocialBar = ''"));
   assert.ok(source.includes('077e7e92c7558670795238959202fbe9'));
   assert.ok(source.includes('b20f1b564a1f8a0c19af5d828b0a5efe'));
-  assert.ok(source.includes('${adsterraSocialBar}</body>'));\n  assert.ok(!source.includes('<script data-cfasync="false" src="https://bauval.org/14/'));
-  assert.ok(workflow.includes('https://bauval.org/14/7e8e5b578dae23c38c07330dae12a2f0'));
+  assert.ok(source.includes('${adsterraSocialBar}</body>'));
+  assert.ok(!source.includes('<script data-cfasync="false" src="https://bauval.org/14/'));
+  assert.ok(!source.includes('adsterraZones.wideSkyscraper160x600, "adsterra-skyscraper"'));
+  assert.ok(!workflow.includes('https://bauval.org/14/7e8e5b578dae23c38c07330dae12a2f0'));
   assert.ok(workflow.includes('dist/admin/index.html dist/kontributor/index.html'));
 });
 
