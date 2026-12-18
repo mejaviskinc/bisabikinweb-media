@@ -249,6 +249,8 @@ await mkdir(join(out,'assets'),{recursive:true});
 await cp(join(root,'assets/mediaweb-logo.svg'),join(out,'assets/mediaweb-logo.svg'));
 await cp(join(root,'assets/mediaweb-wordmark.svg'),join(out,'assets/mediaweb-wordmark.svg'));
 await cp(join(root,'public/images'),join(out,'images'),{recursive:true});
+// Sponsor creative is maintained in the repository-level images folder.
+await cp(join(root,'images/bisabikinweb-sponsor.webp'),join(out,'images/bisabikinweb-sponsor.webp'));
 await write('index.html',home());
 for(const c of categories)await write(`kategori/${slugify(c)}/index.html`,categoryPage(c));
 for(const a of articles)await write(`artikel/${a.slug}/index.html`,articlePage(a));
