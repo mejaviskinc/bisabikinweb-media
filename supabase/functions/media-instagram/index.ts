@@ -82,9 +82,10 @@ async function handleCallback(url: URL) {
     headers:{"content-type":"application/x-www-form-urlencoded"},
     body:form
   });
-  const tokenData:any = await tokenResponse.json();
-  if (!tokenResponse.ok || tokenData.error_type || !tokenData.access_token) {
-    throw new Error(tokenData.error_message || tokenData.error?.message || "Instagram gagal memberikan access token.");
+  const tokenPayload:any = await tokenResponse.json();
+  const tokenData:any = Array.isArray(tokenPayload.data) ? tokenPayload.data[0] : tokenPayload;
+  if (!tokenResponse.ok || tokenPayload.error_type || !tokenData?.access_token) {
+    throw new Error(tokenPayload.error_message || tokenPayload.error?.message || "Instagram gagal memberikan access token.");
   }
   const exchangeUrl = new URL("https://graph.instagram.com/access_token");
   exchangeUrl.searchParams.set("grant_type","ig_exchange_token");
@@ -128,7 +129,7 @@ async function main(req: Request) {
     oauth.searchParams.set("response_type","code");
     oauth.searchParams.set("scope",PERMISSIONS.join(","));
     oauth.searchParams.set("enable_fb_login","0");
-    oauth.searchParams.set("force_authentication","1");
+    oauth.searchParams.set("force_reauth","true");
     return json({url:oauth.toString()});
   }
   const user = await requireAdmin(req);
