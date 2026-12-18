@@ -53,6 +53,7 @@ jobs:
           test ! -e dist/sw.js
           test -f dist/admin/index.html
           test -s dist/admin/admin.js
+          test -s dist/admin/instagram-admin.js
           test -s dist/admin/config.js
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
@@ -71,6 +72,7 @@ jobs:
           }
           if (!js.includes('async function checkConnection()')) throw new Error('CMS connection diagnostic missing from production artifact');
           NODE
+          node --check src/instagram-admin.js
           test -f dist/kontributor/index.html
           test -s dist/kontributor/contributor.js
           grep -q 'noindex,nofollow' dist/kontributor/index.html
