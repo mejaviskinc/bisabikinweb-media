@@ -108,7 +108,7 @@ async function main(req: Request) {
     if (!APP_ID || !REDIRECT_URI) return json({error:"Konfigurasi META_APP_ID dan META_REDIRECT_URI belum disetel."},503);
     const state = crypto.randomUUID()+crypto.randomUUID().replaceAll("-","");
     await db("media_instagram_oauth_states",{method:"POST",body:JSON.stringify({state,admin_user_id:user.id,expires_at:new Date(Date.now()+10*60*1000).toISOString()})});
-    const oauth = new URL("https://www.facebook.com/v27.0/dialog/oauth");
+    const oauth = new URL("https://www.facebook.com/"+GRAPH_VERSION+"/dialog/oauth");
     oauth.searchParams.set("client_id",APP_ID);
     oauth.searchParams.set("redirect_uri",REDIRECT_URI);
     oauth.searchParams.set("state",state);
@@ -128,7 +128,7 @@ async function main(req: Request) {
   if (action === "queue" && req.method === "POST") {
     const input = await req.json();
     const id = String(input.article_id || "");
-    const articles = await db(`media_articles?select=id,title,summary,status,is_active,author_type,seller_id& id=eq.${encodeURIComponent(id)}&limit=1`.replace("& id=","&id="));
+    const articles = await db(`media_articles?select=id,title,summary,status,is_active,author_type,seller_id&id=eq.${encodeURIComponent(id)}&limit=1`);
     const article = articles?.[0];
     if (!article || article.status !== "published" || !article.is_active || article.author_type !== "editorial" || article.seller_id) return json({error:"Hanya artikel redaksi yang sedang terbit yang dapat masuk distribusi."},400);
     const slides = Array.isArray(input.slide_urls) ? input.slide_urls : [];
@@ -157,7 +157,7 @@ async function main(req: Request) {
     if (item.status !== "queued" && item.status !== "failed") return json({error:"Konten harus berstatus antre atau gagal sebelum diterbitkan."},409);
     const c = await getConnection();
     if (!c) return json({error:"Akun Instagram belum terhubung."},409);
-    await db(`media_instagram_distributions?id=eq.${encodeURIComponent(item.id)}`,{method:"PATCH",headers:{"prefer":"return=minimal"},body:JSON.stringify({status:"publishing",error_message:null,updated_at:new Date().toISOString()})});
+    const locked = await db(`media_instagram_distributions?id=eq.${encodeURIComponent(item.id)}&status=eq.${encodeURIComponent(item.status)}`,{method:"PATCH",headers:{"prefer":"return=representation"},body:JSON.stringify({status:"publishing",error_message:null,updated_at:new Date().toISOString()})});\n    if (!Array.isArray(locked) || !locked.length) return json({error:"Konten sedang diproses oleh permintaan lain. Tidak ada publikasi ganda."},409);
     try {
       const children:string[] = [];
       for (const imageUrl of item.slide_urls as string[]) {
