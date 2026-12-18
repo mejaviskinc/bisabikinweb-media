@@ -122,10 +122,12 @@ test('AdSense publisher account meta tag and ads.txt are emitted in build output
 });
 
 
-test('Adsterra zones are production-only and excluded from admin and contributor shells', async()=>{
+test('Adsterra zones remain paused until responsive layout is visually verified', async()=>{
   const source=await readFile(join(root,'scripts/build.mjs'),'utf8');
   const workflow=await readFile(join(root,'.github/workflows/deploy-pages.yml'),'utf8');
   assert.ok(source.includes("process.env.MEDIA_CONTENT_SOURCE === 'media'"));
+  assert.ok(source.includes('const adsterraPaused = true'));
+  assert.ok(source.includes('if (!adsterraEnabled || adsterraPaused) return'));
   assert.ok(source.includes('https://bauval.org/21/4e69ca0ccd412f47a9857fffc182a8c4'));
   assert.ok(source.includes("const adsterraSocialBar = ''"));
   assert.ok(source.includes('077e7e92c7558670795238959202fbe9'));
@@ -138,17 +140,14 @@ test('Adsterra zones are production-only and excluded from admin and contributor
 });
 
 
-test('top advertising reservation stays above the Media Web brand header',async()=>{
+test('paused advertising leaves a clean masthead with no reserved blank ad block',async()=>{
  const html=await read('index.html');
  const source=await readFile(join(root,'src/styles.css'),'utf8');
- const ad=html.indexOf('top-ad-reservation');
  const strip=html.indexOf('top-strip');
  const logo=html.indexOf('mediaweb-wordmark');
- assert.ok(ad>=0 && ad<strip && strip<logo,'ad reservation must precede the complete masthead');
- assert.match(html,/aria-label="Slot iklan banner"/);
- assert.match(source,/\.top-ad-slot\{[^}]*min-height:90px/s);
- assert.match(source,/@media\(max-width:650px\)[\s\S]*?\.top-ad-slot\{[^}]*min-height:100px/s);
- assert.match(source,/\.site-header\{[^}]*z-index:15[^}]*\}/);
+ assert.ok(strip>=0 && strip<logo,'news strip must precede the brand header');
+ assert.doesNotMatch(html,/top-ad-reservation|Slot iklan banner/);
+ assert.match(source,/\\.site-header\\{[^}]*z-index:15[^}]*\\}/);
 });
 
 
