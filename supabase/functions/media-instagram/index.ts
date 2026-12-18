@@ -159,6 +159,7 @@ async function main(req: Request) {
     if (!c) return json({error:"Akun Instagram belum terhubung."},409);
     const locked = await db(`media_instagram_distributions?id=eq.${encodeURIComponent(item.id)}&status=eq.${encodeURIComponent(item.status)}`,{method:"PATCH",headers:{"prefer":"return=representation"},body:JSON.stringify({status:"publishing",error_message:null,updated_at:new Date().toISOString()})});
     if (!Array.isArray(locked) || !locked.length) return json({error:"Konten sedang diproses oleh permintaan lain. Tidak ada publikasi ganda."},409);
+    let publishedMediaId: string | null = null;
     try {
       const children:string[] = [];
       for (const imageUrl of item.slide_urls as string[]) {
@@ -176,12 +177,16 @@ async function main(req: Request) {
       }
       if (!ready) throw new Error("Meta belum menyelesaikan pemrosesan carousel. Coba ulang setelah beberapa saat.");
       const published = await graph(`${c.instagram_user_id}/media_publish`,{creation_id:parent.id,access_token:c.page_access_token},"POST");
-      const detail = await graph(published.id,{fields:"permalink,timestamp",access_token:c.page_access_token});
-      await db(`media_instagram_distributions?id=eq.${encodeURIComponent(item.id)}`,{method:"PATCH",headers:{"prefer":"return=minimal"},body:JSON.stringify({status:"published",instagram_media_id:published.id,instagram_permalink:detail.permalink || null,published_at:new Date().toISOString(),updated_at:new Date().toISOString(),error_message:null})});
-      return json({success:true,permalink:detail.permalink || null,media_id:published.id});
+      publishedMediaId = String(published.id);
+      await db(`media_instagram_distributions?id=eq.${encodeURIComponent(item.id)}`,{method:"PATCH",headers:{"prefer":"return=minimal"},body:JSON.stringify({status:"published",instagram_media_id:publishedMediaId,published_at:new Date().toISOString(),updated_at:new Date().toISOString(),error_message:null})});
+      const detail = await graph(publishedMediaId,{fields:"permalink,timestamp",access_token:c.page_access_token});
+      await db(`media_instagram_distributions?id=eq.${encodeURIComponent(item.id)}`,{method:"PATCH",headers:{"prefer":"return=minimal"},body:JSON.stringify({instagram_permalink:detail.permalink || null,updated_at:new Date().toISOString()})});
+      return json({success:true,permalink:detail.permalink || null,media_id:publishedMediaId});
     } catch (error) {
+      if (publishedMediaId) return json({success:true,media_id:publishedMediaId,warning:"Posting sudah berhasil, tetapi tautan permanen belum berhasil dibaca."});
       await db(`media_instagram_distributions?id=eq.${encodeURIComponent(item.id)}`,{method:"PATCH",headers:{"prefer":"return=minimal"},body:JSON.stringify({status:"failed",error_message:String(error?.message || error).slice(0,500),updated_at:new Date().toISOString()})});
       return json({error:String(error?.message || error)},502);
+    }
     }
   }
   return json({error:"Action tidak dikenal."},404);
