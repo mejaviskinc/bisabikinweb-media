@@ -47,7 +47,7 @@ jobs:
         run: |
           test -f dist/index.html
           test -f dist/CNAME
-          grep -q 'https://bauval.org/22/077e7e92c7558670795238959202fbe9' dist/index.html
+          ! grep -Eiq 'bauval\\.org|adsterra' dist/index.html
           ! grep -Eiq 'quge5\\.com|monetag' dist/index.html
           ! grep -Eiq 'bauval\\.org|adsterra' dist/admin/index.html dist/kontributor/index.html
           test ! -e dist/sw.js
