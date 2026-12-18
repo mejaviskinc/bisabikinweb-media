@@ -370,7 +370,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
 }
 
 
-/* Monetag placements: restrained, responsive, and never layered over editorial UI. */
+/* Adsterra placements: restrained, responsive, and never layered over editorial UI. */
 .adsterra-placement{box-sizing:border-box;min-width:0;max-width:100%;margin:24px auto;padding:12px 0;text-align:center;overflow:hidden;border-block:1px solid var(--hair);background:transparent}
 .adsterra-label{display:block;margin:0 0 8px;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.16em;text-align:center}
 .adsterra-banner-frame{box-sizing:border-box;max-width:100%;margin:0 auto;overflow:hidden;text-align:center}
@@ -393,6 +393,6 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
 .site-header{z-index:15}
 @media(max-width:650px){
  .top-ad-reservation{padding:10px 0 12px}
- .top-ad-slot{width:min(100%,360px);min-height:58px;padding:4px}
+ .top-ad-slot{width:min(100%,360px);min-height:100px;padding:4px}
  .top-ad-slot small{max-width:250px;font-size:9px}
 }
