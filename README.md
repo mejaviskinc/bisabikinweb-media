@@ -145,6 +145,6 @@ Kolom body pada lima record original tersimpan sebagai string JSON yang berisi a
 ## Standar penempatan iklan
 
 - Iklan sponsor langsung ditampilkan sebagai kartu in-feed yang diberi label `IKLAN` dan ditempatkan di antara berita, bukan di atas identitas portal.
-- Tag Monetag yang diberikan pemilik situs (`quge5.com/88/tag.min.js`, zone `323576`) dimuat satu kali pada halaman publik hasil build produksi. Tag tidak dimuat pada build demo, dashboard admin, atau portal kontributor.
-- Tag ini bukan slot banner in-feed; jangan mengklaimnya sebagai banner atau vignette. Format dan perilaku aktual harus dikonfirmasi di dashboard Monetag untuk zone tersebut. Header, wordmark, navigasi, dan area baca tidak diberi elemen iklan manual yang menutupi konten.
-- Jangan menambahkan loader Monetag kedua di dashboard, template artikel, atau homepage.
+- Zona Adsterra pemilik situs dimuat hanya pada halaman publik hasil build produksi: Native Banner, Banner 320×50, 300×250, 468×60, 160×300, 160×600, 728×90, serta Social Bar. Tidak dimuat pada build demo, dashboard admin, atau portal kontributor.
+- Slot 728×90/320×50 berada pada ruang khusus di atas identitas portal; Native Banner berada di antara kartu berita; ukuran persegi dan vertikal ditempatkan pada sidebar atau halaman artikel. Social Bar dimuat satu kali per halaman publik.
+- Jangan menambahkan loader Adsterra kedua di dashboard, template artikel, atau homepage. Uji tampilan dan perilaku setiap zona setelah deployment; logo, navigasi, dan area baca tidak boleh tertutup.
