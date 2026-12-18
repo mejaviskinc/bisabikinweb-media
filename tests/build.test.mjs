@@ -122,13 +122,13 @@ test('AdSense publisher account meta tag and ads.txt are emitted in build output
 });
 
 
-test('Monetag zone 323576 is production-only and excluded from admin and contributor shells', async()=>{
+test('Adsterra zones are production-only and excluded from admin and contributor shells', async()=>{
   const source=await readFile(join(root,'scripts/build.mjs'),'utf8');
   const workflow=await readFile(join(root,'.github/workflows/deploy-pages.yml'),'utf8');
   assert.ok(source.includes("process.env.MEDIA_CONTENT_SOURCE === 'media'"));
-  assert.ok(source.includes('<script src="https://quge5.com/88/tag.min.js" data-zone="323576" async data-cfasync="false"></script>'));
-  assert.ok(source.includes('${monetagTag}</body>'));
-  assert.ok(workflow.includes('data-zone="323576"'));
+  assert.ok(source.includes('https://bauval.org/21/4e69ca0ccd412f47a9857fffc182a8c4'));\n  assert.ok(source.includes('https://bauval.org/14/7e8e5b578dae23c38c07330dae12a2f0'));\n  assert.ok(source.includes('077e7e92c7558670795238959202fbe9'));\n  assert.ok(source.includes('b20f1b564a1f8a0c19af5d828b0a5efe'));
+  assert.ok(source.includes('${adsterraSocialBar}</body>'));
+  assert.ok(workflow.includes('https://bauval.org/14/7e8e5b578dae23c38c07330dae12a2f0'));
   assert.ok(workflow.includes('dist/admin/index.html dist/kontributor/index.html'));
 });
 
