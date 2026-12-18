@@ -7,9 +7,10 @@ const APP_SECRET = Deno.env.get("META_APP_SECRET") || "";
 const REDIRECT_URI = Deno.env.get("META_REDIRECT_URI") || "";
 const ADMIN_URL = Deno.env.get("MEDIA_ADMIN_URL") || "https://media.bisabikinweb.site/admin/";
 const GRAPH_VERSION = Deno.env.get("META_GRAPH_VERSION") || "v27.0";
-const GRAPH = `https://graph.instagram.com/${GRAPH_VERSION}`;
+const GRAPH = `https://graph.facebook.com/${GRAPH_VERSION}`;
+const LOGIN_CONFIG_ID = Deno.env.get("META_LOGIN_CONFIG_ID") || "";
 const ORIGIN = "https://media.bisabikinweb.site";
-const PERMISSIONS = ["instagram_business_basic","instagram_business_content_publish"];
+const PERMISSIONS = ["instagram_basic","instagram_content_publish","instagram_manage_insights"];
 
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "content-type":"application/json", "access-control-allow-origin":ORIGIN, "vary":"Origin" } });
@@ -46,7 +47,8 @@ async function requireAdmin(req: Request) {
 async function graph(path: string, params: Record<string,string>, method = "GET") {
   const url = new URL(`${GRAPH}/${path.replace(/^\//,"")}`);
   const body = new URLSearchParams(params);
-  const response = await fetch(method === "GET" ? `${url}? ${body}`.replace("? ","?") : url.toString(), {
+  if (method === "GET") url.search = body.toString();
+  const response = await fetch(url.toString(), {
     method,
     headers: method === "GET" ? {} : {"content-type":"application/x-www-form-urlencoded"},
     body: method === "GET" ? undefined : body
@@ -77,40 +79,36 @@ async function handleCallback(url: URL) {
     redirect_uri: REDIRECT_URI,
     code
   });
-  const tokenResponse = await fetch("https://api.instagram.com/oauth/access_token", {
-    method:"POST",
-    headers:{"content-type":"application/x-www-form-urlencoded"},
-    body:form
-  });
+  const tokenUrl = new URL(`https://graph.facebook.com/${GRAPH_VERSION}/oauth/access_token`);
+  tokenUrl.searchParams.set("client_id",APP_ID);
+  tokenUrl.searchParams.set("client_secret",APP_SECRET);
+  tokenUrl.searchParams.set("redirect_uri",REDIRECT_URI);
+  tokenUrl.searchParams.set("code",code);
+  const tokenResponse = await fetch(tokenUrl);
   const tokenPayload:any = await tokenResponse.json();
-  const tokenData:any = Array.isArray(tokenPayload.data) ? tokenPayload.data[0] : tokenPayload;
-  if (!tokenResponse.ok || tokenPayload.error_type || !tokenData?.access_token) {
-    throw new Error(tokenPayload.error_message || tokenPayload.error?.message || "Instagram gagal memberikan access token.");
-  }
-  const exchangeUrl = new URL("https://graph.instagram.com/access_token");
-  exchangeUrl.searchParams.set("grant_type","ig_exchange_token");
-  exchangeUrl.searchParams.set("client_secret",APP_SECRET);
-  exchangeUrl.searchParams.set("access_token",tokenData.access_token);
-  const longResponse = await fetch(exchangeUrl);
-  const longData:any = await longResponse.json();
-  if (!longResponse.ok || !longData.access_token) throw new Error(longData.error?.message || "Gagal menukar token Instagram menjadi long-lived token.");
-  const profile = await graph("me",{fields:"user_id,username",access_token:longData.access_token});
-  const igId = String(profile.user_id || tokenData.user_id || "");
-  if (!igId) throw new Error("Instagram tidak mengembalikan user ID akun.");
+  if (!tokenResponse.ok || tokenPayload.error || !tokenPayload.access_token) throw new Error(tokenPayload.error?.message || "Meta gagal memberikan access token.");
+  const accessToken = String(tokenPayload.access_token);
+  const assigned = await graph("me/assigned_instagram_accounts",{fields:"id,username",access_token:accessToken});
+  const accounts = Array.isArray(assigned.data) ? assigned.data : [];
+  if (!accounts.length) throw new Error("Tidak ada akun Instagram yang dibagikan ke konfigurasi Unified Login. Periksa aset Instagram pada konfigurasi Meta.");
+  if (accounts.length > 1) throw new Error("Lebih dari satu akun Instagram ditemukan. Atur satu aset Instagram pada konfigurasi Meta lalu hubungkan kembali.");
+  const profile = accounts[0];
+  const igId = String(profile.id || "");
+  if (!igId) throw new Error("Meta tidak mengembalikan ID akun Instagram.");
   const now = new Date().toISOString();
   await db("media_instagram_connections?on_conflict=id",{
     method:"POST",
     headers:{"prefer":"resolution=merge-duplicates,return=minimal"},
     body:JSON.stringify({
-      id:1,page_id:igId,page_name:"Instagram Login",
+      id:1,page_id:igId,page_name:"Instagram Unified Login",
       instagram_user_id:igId,
-      instagram_username:profile.username || tokenData.username || "",
-      page_access_token:longData.access_token,
-      user_token_expires_at:longData.expires_in ? new Date(Date.now()+longData.expires_in*1000).toISOString() : null,
+      instagram_username:profile.username || "",
+      page_access_token:accessToken,
+      user_token_expires_at:null,
       connected_by:states[0].admin_user_id,connected_at:now,updated_at:now
     })
   });
-  return finish("connected",profile.username || tokenData.username || "Instagram");
+  return finish("connected",profile.username || "Instagram");
 }
 async function main(req: Request) {
   const url = new URL(req.url);
@@ -119,17 +117,15 @@ async function main(req: Request) {
   if (action === "callback" && req.method === "GET") return await handleCallback(url);
   if (action === "start" && req.method === "GET") {
     const user = await requireAdmin(req);
-    if (!APP_ID || !REDIRECT_URI) return json({error:"Konfigurasi META_APP_ID dan META_REDIRECT_URI belum disetel."},503);
+    if (!APP_ID || !REDIRECT_URI || !LOGIN_CONFIG_ID) return json({error:"Konfigurasi META_APP_ID, META_REDIRECT_URI, atau META_LOGIN_CONFIG_ID belum disetel."},503);
     const state = crypto.randomUUID()+crypto.randomUUID().replaceAll("-","");
     await db("media_instagram_oauth_states",{method:"POST",body:JSON.stringify({state,admin_user_id:user.id,expires_at:new Date(Date.now()+10*60*1000).toISOString()})});
-    const oauth = new URL("https://www.instagram.com/oauth/authorize");
+    const oauth = new URL(`https://www.facebook.com/${GRAPH_VERSION}/dialog/oauth`);
     oauth.searchParams.set("client_id",APP_ID);
+    oauth.searchParams.set("config_id",LOGIN_CONFIG_ID);
     oauth.searchParams.set("redirect_uri",REDIRECT_URI);
     oauth.searchParams.set("state",state);
     oauth.searchParams.set("response_type","code");
-    oauth.searchParams.set("scope",PERMISSIONS.join(","));
-    oauth.searchParams.set("enable_fb_login","0");
-    oauth.searchParams.set("force_reauth","true");
     return json({url:oauth.toString()});
   }
   const user = await requireAdmin(req);
