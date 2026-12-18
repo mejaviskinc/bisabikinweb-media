@@ -187,7 +187,6 @@ async function main(req: Request) {
       await db(`media_instagram_distributions?id=eq.${encodeURIComponent(item.id)}`,{method:"PATCH",headers:{"prefer":"return=minimal"},body:JSON.stringify({status:"failed",error_message:String(error?.message || error).slice(0,500),updated_at:new Date().toISOString()})});
       return json({error:String(error?.message || error)},502);
     }
-    }
   }
   return json({error:"Action tidak dikenal."},404);
 }
