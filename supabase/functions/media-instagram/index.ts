@@ -157,7 +157,8 @@ async function main(req: Request) {
     if (item.status !== "queued" && item.status !== "failed") return json({error:"Konten harus berstatus antre atau gagal sebelum diterbitkan."},409);
     const c = await getConnection();
     if (!c) return json({error:"Akun Instagram belum terhubung."},409);
-    const locked = await db(`media_instagram_distributions?id=eq.${encodeURIComponent(item.id)}&status=eq.${encodeURIComponent(item.status)}`,{method:"PATCH",headers:{"prefer":"return=representation"},body:JSON.stringify({status:"publishing",error_message:null,updated_at:new Date().toISOString()})});\n    if (!Array.isArray(locked) || !locked.length) return json({error:"Konten sedang diproses oleh permintaan lain. Tidak ada publikasi ganda."},409);
+    const locked = await db(`media_instagram_distributions?id=eq.${encodeURIComponent(item.id)}&status=eq.${encodeURIComponent(item.status)}`,{method:"PATCH",headers:{"prefer":"return=representation"},body:JSON.stringify({status:"publishing",error_message:null,updated_at:new Date().toISOString()})});
+    if (!Array.isArray(locked) || !locked.length) return json({error:"Konten sedang diproses oleh permintaan lain. Tidak ada publikasi ganda."},409);
     try {
       const children:string[] = [];
       for (const imageUrl of item.slide_urls as string[]) {
