@@ -129,11 +129,12 @@ function shell({title,description,path='/',content,article=null,preloadImage=nul
     logo:{'@type':'ImageObject',url:ORIGIN+'/assets/mediaweb-logo.svg'},
     parentOrganization:{'@type':'Organization',name:'PT GHAZALI DIGITAL INDONESIA',url:'https://bisabikinweb.site/'},
     address:{'@type':'PostalAddress',streetAddress:'Jl Jogja Purworejo km 5, Cengkawakrejo',addressLocality:'Banyuurip',addressRegion:'Jawa Tengah',postalCode:'54171',addressCountry:'ID'},
+    location:{'@type':'Place',name:'Banyuurip, Purworejo, Jawa Tengah, Indonesia',address:{'@type':'PostalAddress',streetAddress:'Jl Jogja Purworejo km 5, Cengkawakrejo',addressLocality:'Banyuurip',addressRegion:'Jawa Tengah',postalCode:'54171',addressCountry:'ID'}},
     areaServed:{'@type':'Country',name:'Indonesia'},
     knowsAbout:categories
   };
-  const websiteSchema = {'@type':'WebSite','@id':ORIGIN+'/#website',name:website,alternateName:['MWI','Media BisaBikinWeb'],url:ORIGIN+'/',inLanguage:'id-ID',publisher:{'@id':ORIGIN+'/#publisher'}};
-  const pageSchema = {'@type':'WebPage','@id':canonical+'#webpage',url:canonical,name:full,description,inLanguage:'id-ID',isPartOf:{'@id':ORIGIN+'/#website'},publisher:{'@id':ORIGIN+'/#publisher'}};
+  const websiteSchema = {'@type':'WebSite','@id':ORIGIN+'/#website',name:website,alternateName:['MWI','Media BisaBikinWeb'],url:ORIGIN+'/',inLanguage:'id-ID',spatialCoverage:{'@type':'Country',name:'Indonesia'},publisher:{'@id':ORIGIN+'/#publisher'}};
+  const pageSchema = {'@type':'WebPage','@id':canonical+'#webpage',url:canonical,name:full,description,inLanguage:'id-ID',spatialCoverage:{'@type':'Country',name:'Indonesia'},isPartOf:{'@id':ORIGIN+'/#website'},publisher:{'@id':ORIGIN+'/#publisher'}};
   const schemas = article && indexable&&!article.demo ? [{
     '@context':'https://schema.org','@type':article.content_type==='news'?'NewsArticle':'BlogPosting',
     '@id':canonical+'#article',headline:article.title.slice(0,110),description:article.excerpt,
