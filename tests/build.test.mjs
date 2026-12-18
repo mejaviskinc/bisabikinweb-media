@@ -145,3 +145,16 @@ test('top advertising reservation stays above the Media Web brand header',async(
  assert.match(source,/@media\(max-width:650px\)[\s\S]*?\.top-ad-slot\{[^}]*min-height:100px/s);
  assert.match(source,/\.site-header\{z-index:15\}/);
 });
+
+
+test('SEO and performance: homepage preloads its LCP image, image dimensions are reserved, and content has a skip link',async()=>{
+ const home=await read('index.html');
+ const source=await readFile(join(root,'scripts/build.mjs'),'utf8');
+ const styles=await readFile(join(root,'src/styles.css'),'utf8');
+ assert.match(home,/<link rel="preload" as="image"[^>]*fetchpriority="high">/);
+ assert.match(home,/<a class="skip-link" href="#main">/);
+ assert.match(home,/width="1200" height="675" loading="eager" decoding="async" fetchpriority="high"/);
+ assert.match(source,/width="1200" height="675"/);
+ assert.doesNotMatch(home,/fonts\.googleapis\.com|fonts\.gstatic\.com/);
+ assert.match(styles,/\.skip-link:focus/);
+});
