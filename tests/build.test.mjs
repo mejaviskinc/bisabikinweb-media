@@ -148,7 +148,7 @@ test('top advertising reservation stays above the Media Web brand header',async(
  assert.match(html,/aria-label="Slot iklan banner"/);
  assert.match(source,/\.top-ad-slot\{[^}]*min-height:90px/s);
  assert.match(source,/@media\(max-width:650px\)[\s\S]*?\.top-ad-slot\{[^}]*min-height:100px/s);
- assert.match(source,/\.site-header\{z-index:15\}/);
+ assert.match(source,/\.site-header\{[^}]*z-index:15[^}]*\}/);
 });
 
 
