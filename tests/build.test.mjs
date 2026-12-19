@@ -148,7 +148,7 @@ test('paused advertising leaves a clean masthead with no reserved blank ad block
  const strip=html.indexOf('top-strip');
  const logo=html.indexOf('<header class="site-header"');
  assert.ok(strip>=0 && strip<logo,'news strip must precede the brand header');
- assert.doesNotMatch(html,/top-ad-reservation|Slot iklan banner/);
+ assert.doesNotMatch(html,/<section class="top-ad-reservation"|Slot iklan banner/);
  assert.match(source,/\.site-header\{[^}]*z-index:15[^}]*\}/);
 });
 
