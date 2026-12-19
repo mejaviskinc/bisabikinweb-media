@@ -638,3 +638,7 @@ html,body{background:#090b08;color:#f3f7ec}
 .media-boot-loader__track span{display:block;width:42%;height:100%;border-radius:inherit;background:#b6ff00;animation:mediaBootProgress 1.15s ease-in-out infinite}
 @keyframes mediaBootProgress{0%{transform:translateX(-110%)}100%{transform:translateX(250%)}}
 @media(prefers-reduced-motion:reduce){.media-boot-loader,.media-boot-loader.is-hidden{transition:none}.media-boot-loader__track span{animation:none;width:100%}}
+
+/* CSS failsafe: the loading screen cannot remain visible if JavaScript fails. */
+.media-boot-loader{animation:mediaBootFailsafe .45s ease 3s forwards}
+@keyframes mediaBootFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
