@@ -133,7 +133,7 @@ test('Adsterra runs only on public production pages with contained native and si
   assert.ok(source.includes('container-4e69ca0ccd412f47a9857fffc182a8c4'));
   assert.ok(source.includes('const adsterraSocialBar = adsterraEnabled && !adsterraPaused'));
   assert.ok(source.includes('https://bauval.org/14/7e8e5b578dae23c38c07330dae12a2f0'));
-  assert.ok(source.includes('${adsterraSocialBar}</body>'));
+  assert.ok(source.includes('</script>${adsterraSocialBar}\' + dismissScript + \'</body></html>'));
   assert.ok(source.includes('077e7e92c7558670795238959202fbe9'));
   assert.ok(source.includes('b20f1b564a1f8a0c19af5d828b0a5efe'));
   assert.match(styles,/\.adsterra-native-slot\{[^}]*max-width:100%[^}]*overflow:hidden/);
@@ -146,7 +146,7 @@ test('paused advertising leaves a clean masthead with no reserved blank ad block
  const html=await read('index.html');
  const source=await readFile(join(root,'src/styles.css'),'utf8');
  const strip=html.indexOf('top-strip');
- const logo=html.indexOf('mediaweb-wordmark');
+ const logo=html.indexOf('<header class="site-header"');
  assert.ok(strip>=0 && strip<logo,'news strip must precede the brand header');
  assert.doesNotMatch(html,/top-ad-reservation|Slot iklan banner/);
  assert.match(source,/\.site-header\{[^}]*z-index:15[^}]*\}/);
