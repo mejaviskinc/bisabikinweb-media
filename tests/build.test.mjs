@@ -133,7 +133,7 @@ test('Adsterra runs only on public production pages with contained native and si
   assert.ok(source.includes('container-4e69ca0ccd412f47a9857fffc182a8c4'));
   assert.ok(source.includes('const adsterraSocialBar = adsterraEnabled && !adsterraPaused'));
   assert.ok(source.includes('https://bauval.org/14/7e8e5b578dae23c38c07330dae12a2f0'));
-  assert.ok(source.includes('</script>${adsterraSocialBar}\' + dismissScript + \'</body></html>'));
+  assert.ok(source.includes("${adsterraSocialBar}<script>(function(){var loader=document.getElementById('mediaBootLoader')"));
   assert.ok(source.includes('077e7e92c7558670795238959202fbe9'));
   assert.ok(source.includes('b20f1b564a1f8a0c19af5d828b0a5efe'));
   assert.match(styles,/\.adsterra-native-slot\{[^}]*max-width:100%[^}]*overflow:hidden/);
