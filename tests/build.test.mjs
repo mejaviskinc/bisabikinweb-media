@@ -122,19 +122,20 @@ test('AdSense publisher account meta tag and ads.txt are emitted in build output
 });
 
 
-test('Adsterra zones remain paused until responsive layout is visually verified', async()=>{
+test('Adsterra runs only on public production pages with contained native and single social-bar placements', async()=>{
   const source=await readFile(join(root,'scripts/build.mjs'),'utf8');
   const workflow=await readFile(join(root,'.github/workflows/deploy-pages.yml'),'utf8');
+  const styles=await readFile(join(root,'src/styles.css'),'utf8');
   assert.ok(source.includes("process.env.MEDIA_CONTENT_SOURCE === 'media'"));
-  assert.ok(source.includes('const adsterraPaused = true'));
-  assert.ok(source.includes('if (!adsterraEnabled || adsterraPaused) return'));
+  assert.ok(source.includes('const adsterraPaused = false'));
   assert.ok(source.includes('https://bauval.org/21/4e69ca0ccd412f47a9857fffc182a8c4'));
-  assert.ok(source.includes("const adsterraSocialBar = ''"));
+  assert.ok(source.includes('container-4e69ca0ccd412f47a9857fffc182a8c4'));
+  assert.ok(source.includes('const adsterraSocialBar = adsterraEnabled && !adsterraPaused'));
+  assert.ok(source.includes('https://bauval.org/14/7e8e5b578dae23c38c07330dae12a2f0'));
+  assert.ok(source.includes('${adsterraSocialBar}</body>'));
   assert.ok(source.includes('077e7e92c7558670795238959202fbe9'));
   assert.ok(source.includes('b20f1b564a1f8a0c19af5d828b0a5efe'));
-  assert.ok(source.includes('${adsterraSocialBar}</body>'));
-  assert.ok(!source.includes('<script data-cfasync="false" src="https://bauval.org/14/'));
-  assert.ok(!source.includes('adsterraZones.wideSkyscraper160x600, "adsterra-skyscraper"'));
+  assert.match(styles,/\.adsterra-native-slot\{[^}]*max-width:100%[^}]*overflow:hidden/);
   assert.ok(!workflow.includes('https://bauval.org/14/7e8e5b578dae23c38c07330dae12a2f0'));
   assert.ok(workflow.includes('dist/admin/index.html dist/kontributor/index.html'));
 });
