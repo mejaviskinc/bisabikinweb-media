@@ -35,7 +35,7 @@ const adsterraTop = () => adsterraEnabled && !adsterraPaused
 // Native placement is isolated in its own responsive slot to prevent injected content
 // from changing the width of the article grid or surrounding page.
 const adsterraNative = () => adsterraEnabled && !adsterraPaused
-  ? '<div class="adsterra-native-slot" aria-label="Iklan"><span class="adsterra-label">IKLAN</span><script async fetchpriority="high" data-cfasync="false" src="'+adsterraZones.native+'"></script><div id="container-4e69cc0ccd412f47a9857fffc182a8c4"></div></div>'
+  ? '<div class="adsterra-native-slot" aria-label="Iklan"><span class="adsterra-label">IKLAN</span><script async fetchpriority="high" data-cfasync="false" src="'+adsterraZones.native+'"></script><div id="container-4e69ca0ccd412f47a9857fffc182a8c4"></div></div>'
   : '';
 // Social Bar is loaded once at the end of the public document, outside the content layout.
 const adsterraSocialBar = adsterraEnabled && !adsterraPaused
