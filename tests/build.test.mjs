@@ -6,6 +6,7 @@ import { join } from 'node:path';
 const root=process.cwd();
 execFileSync(process.execPath,['scripts/build.mjs'],{cwd:root,env:{...process.env,PUBLIC_SUPABASE_URL:'',PUBLIC_SUPABASE_PUBLISHABLE_KEY:'',MEDIA_INDEXABLE:'false'}});
 const read=p=>readFile(join(root,'dist',p),'utf8');
+test('homepage menampilkan loader bermerek dan menghapusnya setelah halaman siap',async()=>{const html=await read('index.html');const css=await read('styles.css');assert.match(html,/id="mediaBootLoader"/);assert.match(html,/mediaweb-wordmark\.svg/);assert.match(html,/classList\.add\('is-hidden'\)/);assert.match(css,/\.media-boot-loader/);assert.match(css,/prefers-reduced-motion/)});
 test('homepage berisi portal media asli, bukan redirect',async()=>{const html=await read('index.html');assert.match(html,/BisaBikinWeb/);assert.match(html,/Sorotan Terbaru/);assert.match(html,/Peta Transformasi Digital UMKM/);assert.doesNotMatch(html,/http-equiv="refresh"/)});
 test('jalur kategori dan artikel dibuat terpisah',async()=>{await access(join(root,'dist/kategori/teknologi/index.html'));await access(join(root,'dist/artikel/arah-ai-dalam-bisnis/index.html'));assert.match(await read('artikel/arah-ai-dalam-bisnis/index.html'),/Baca juga/)});
 test('konten demonstrasi tidak terindeks dan tidak mengaku berita aktual',async()=>{const h=await read('index.html');assert.match(h,/noindex,nofollow/);assert.match(h,/konten demonstrasi/i);await assert.rejects(access(join(root,'dist/sitemap.xml')))});
