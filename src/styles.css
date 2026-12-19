@@ -371,6 +371,8 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
 
 
 /* Adsterra placements: restrained, responsive, and never layered over editorial UI. */
+.adsterra-native-slot{box-sizing:border-box;display:block;position:relative;isolation:isolate;contain:layout paint;clear:both;width:100%;max-width:100%;min-width:0;overflow:hidden;margin:24px auto;padding:12px 8px;border-block:1px solid var(--hair);text-align:center}.adsterra-native-slot>div[id^="container-"]{width:100%;max-width:100%;min-width:0;overflow:hidden}.adsterra-native-slot iframe{max-width:100%!important;border:0}
+.adsterra-socialbar-script{display:none}
 .adsterra-placement{box-sizing:border-box;min-width:0;max-width:100%;margin:24px auto;padding:12px 0;text-align:center;overflow:hidden;border-block:1px solid var(--hair);background:transparent}
 .adsterra-label{display:block;margin:0 0 8px;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.16em;text-align:center}
 .adsterra-banner-frame{box-sizing:border-box;max-width:100%;margin:0 auto;overflow:hidden;text-align:center}
