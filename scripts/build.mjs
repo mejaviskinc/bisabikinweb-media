@@ -32,10 +32,15 @@ const adsterraBanner = (zone, placement='') => {
 const adsterraTop = () => adsterraEnabled && !adsterraPaused
   ? '<div class="adsterra-top-desktop">'+adsterraBanner(adsterraZones.desktop728x90,'')+'</div><div class="adsterra-top-mobile">'+adsterraBanner(adsterraZones.mobile320x50,'')+'</div>'
   : '<span>RUANG IKLAN</span><small>Banner responsif · Tidak menimpa logo atau navigasi</small>';
-// Native ad disabled temporarily: its injected markup can resize the page on scroll.
-const adsterraNative = () => '';
-// Social Bar disabled: the third-party floating overlay can interfere with responsive layout.
-const adsterraSocialBar = '';
+// Native placement is isolated in its own responsive slot to prevent injected content
+// from changing the width of the article grid or surrounding page.
+const adsterraNative = () => adsterraEnabled && !adsterraPaused
+  ? '<div class="adsterra-native-slot" aria-label="Iklan"><span class="adsterra-label">IKLAN</span><script async fetchpriority="high" data-cfasync="false" src="'+adsterraZones.native+'"></script><div id="container-4e69cc0ccd412f47a9857fffc182a8c4"></div></div>'
+  : '';
+// Social Bar is loaded once at the end of the public document, outside the content layout.
+const adsterraSocialBar = adsterraEnabled && !adsterraPaused
+  ? '<script async data-cfasync="false" src="'+adsterraZones.socialBar+'"></script>'
+  : '';
 if (adsenseClientId && !/^ca-pub-\d{16}$/.test(adsenseClientId)) throw new Error('ADSENSE_CLIENT_ID harus berupa ID ca-pub- diikuti 16 digit.');
 const categories = ['Nasional','Ekonomi','Bisnis','Politik','Pemerintahan','Teknologi','Internasional','Pendidikan','Lifestyle','Olahraga','Otomotif','Hiburan','Opini','Digital','Ekspor'];
 const slugify = str => String(str).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
