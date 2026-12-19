@@ -629,7 +629,7 @@ html,body{background:#090b08;color:#f3f7ec}
 
 
 /* Branded Media Web loading screen */
-.media-boot-loader{position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px;background:#090b08;color:#f3f7ec;opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease}
+.media-boot-loader{position:fixed;top:0;right:0;bottom:0;left:0;height:100%;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px;background:#090b08;color:#f3f7ec;opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease}
 .media-boot-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
 .media-boot-loader__brand{width:min(82vw,520px);max-width:100%;display:flex;align-items:center;justify-content:center}
 .media-boot-loader__brand img{display:block;width:100%;height:auto;max-height:34vh;object-fit:contain}
