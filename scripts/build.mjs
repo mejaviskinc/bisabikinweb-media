@@ -336,7 +336,7 @@ const editorConfig = process.env.MEDIA_CONTENT_SOURCE === 'media' ? (() => {
     });
 })() : Promise.resolve({url:supabaseUrl,publishableKey:supabaseKey});
 await write('admin/index.html', await readFile(join(root,'src/admin.html'),'utf8'));
-await write('admin/admin.js', await readFile(join(root,'src/admin.js'),'utf8'));
+await write('admin/admin.js', await readFile(join(root,'src/admin.js'),'utf8'));\nawait write('admin/adsterra-admin.js', await readFile(join(root,'src/adsterra-admin.js'),'utf8'));
 await write('admin/instagram-admin.js', await readFile(join(root,'src/instagram-admin.js'),'utf8'));
 await write('admin/contributors.js', await readFile(join(root,'src/contributors-admin.js'),'utf8'));
 await write('kontributor/index.html', await readFile(join(root,'src/contributor.html'),'utf8'));
