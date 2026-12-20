@@ -49,11 +49,11 @@ jobs:
           test -f dist/CNAME
           grep -q 'bauval.org/22' dist/index.html
           ! grep -Eiq 'quge5\.com|monetag' dist/index.html
-          ! grep -Eiq 'bauval\.org|adsterra' dist/admin/index.html dist/kontributor/index.html
+          ! grep -Eiq 'bauval\.org|adsterratools\.com' dist/admin/index.html dist/kontributor/index.html
           test ! -e dist/sw.js
           test -f dist/admin/index.html
           test -s dist/admin/admin.js
-          test -s dist/admin/instagram-admin.js
+          test -s dist/admin/instagram-admin.js\n          test -s dist/admin/adsterra-admin.js
           test -s dist/admin/config.js
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
@@ -67,7 +67,7 @@ jobs:
           if (url.protocol !== 'https:' || !url.hostname.endsWith('.supabase.co')) throw new Error('Admin Supabase URL is invalid');
           if (!String(config.publishableKey || '').startsWith('sb_publishable_')) throw new Error('Admin must use a Supabase publishable key');
           if (configText.includes('sb_secret_') || configText.includes('service_role')) throw new Error('Secret/service role key must never be shipped to the browser');
-          for (const asset of ['/admin/config.js','/admin/admin.js','/admin/instagram-admin.js','/admin/contributors.js']) {
+          for (const asset of ['/admin/config.js','/admin/admin.js','/admin/instagram-admin.js','/admin/adsterra-admin.js','/admin/contributors.js']) {
             if (!html.includes('src="' + asset + '"')) throw new Error('Missing admin asset reference: ' + asset);
           }
           if (!js.includes('async function checkConnection()')) throw new Error('CMS connection diagnostic missing from production artifact');
