@@ -53,7 +53,8 @@ jobs:
           test ! -e dist/sw.js
           test -f dist/admin/index.html
           test -s dist/admin/admin.js
-          test -s dist/admin/instagram-admin.js\n          test -s dist/admin/adsterra-admin.js
+          test -s dist/admin/instagram-admin.js
+          test -s dist/admin/adsterra-admin.js
           test -s dist/admin/config.js
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
