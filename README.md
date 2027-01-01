@@ -165,7 +165,7 @@ Fitur:
 
 ### Instagram Login dan Reels
 
-Edge Function `media-instagram` mendukung Business Login for Instagram sebagai mode default (`META_AUTH_MODE=instagram_login`) dan mempertahankan mode Unified/Facebook Login sebagai fallback. Instagram Login memerlukan produk Instagram pada Meta App, redirect URI yang sama persis, serta izin `instagram_business_basic`, `instagram_business_content_publish`, dan `instagram_business_manage_insights`. Secrets server yang dibutuhkan: `META_APP_ID`, `META_APP_SECRET`, dan `META_REDIRECT_URI`. Jangan menaruh app secret atau service-role key di browser.
+Edge Function `media-instagram` memakai Business Login for Instagram (Instagram Login) dan Graph host `graph.instagram.com`. OAuth memakai Instagram App ID dan App Secret, menukar authorization code menjadi token jangka pendek lalu token jangka panjang, dan mencoba refresh otomatis saat mendekati kedaluwarsa. Secrets server yang disarankan: `META_INSTAGRAM_APP_ID`, `META_INSTAGRAM_APP_SECRET`, dan `META_REDIRECT_URI` (harus sama persis dengan OAuth Redirect URI di Meta App Dashboard). Jika dua secret khusus Instagram tidak tersedia, kode fallback ke `META_APP_ID` dan `META_APP_SECRET`; pastikan nilainya benar-benar berasal dari bagian Instagram Login pada aplikasi Meta yang sesuai. Izin yang diminta: `instagram_business_basic`, `instagram_business_content_publish`, dan `instagram_business_manage_insights`. Jangan menaruh app secret atau service-role key di browser.
 
 Tabel `media_instagram_video_distributions` menyimpan status antrean Reels. RLS aktif dan akses tabel dicabut untuk anon/authenticated; hanya Edge Function dengan service role yang mengelolanya. Video di bucket publik dapat diambil siapa pun yang memiliki URL.
 
