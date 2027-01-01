@@ -7,10 +7,13 @@ const APP_SECRET = Deno.env.get("META_APP_SECRET") || "";
 const REDIRECT_URI = Deno.env.get("META_REDIRECT_URI") || "";
 const ADMIN_URL = Deno.env.get("MEDIA_ADMIN_URL") || "https://media.bisabikinweb.site/admin/";
 const GRAPH_VERSION = Deno.env.get("META_GRAPH_VERSION") || "v27.0";
-const GRAPH = `https://graph.facebook.com/${GRAPH_VERSION}`;
+const AUTH_MODE = (Deno.env.get("META_AUTH_MODE") || "instagram_login").toLowerCase();
 const LOGIN_CONFIG_ID = Deno.env.get("META_LOGIN_CONFIG_ID") || "";
+const VIDEO_BUCKET = Deno.env.get("MEDIA_REELS_BUCKET") || "media-reels";
+const MAX_VIDEO_BYTES = 45 * 1024 * 1024;
 const ORIGIN = "https://media.bisabikinweb.site";
-const PERMISSIONS = ["instagram_basic","instagram_content_publish","instagram_manage_insights"];
+const SB = SUPABASE_URL.replace(/\/$/, "");
+const graphHost = (mode?: string) => mode === "instagram_login" ? "graph.instagram.com" : "graph.facebook.com";
 
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "content-type":"application/json", "access-control-allow-origin":ORIGIN, "vary":"Origin" } });
@@ -44,8 +47,8 @@ async function requireAdmin(req: Request) {
   if (!Array.isArray(allowed) || !allowed.length) throw new Error("Akun tidak memiliki akses administrator.");
   return user;
 }
-async function graph(path: string, params: Record<string,string>, method = "GET") {
-  const url = new URL(`${GRAPH}/${path.replace(/^\//,"")}`);
+async function graph(path: string, params: Record<string,string>, method = "GET", host = "graph.facebook.com") {
+  const url = new URL(`https://${host}/${GRAPH_VERSION}/${path.replace(/^\//,"")}`);
   const body = new URLSearchParams(params);
   if (method === "GET") url.search = body.toString();
   const response = await fetch(url.toString(), {
@@ -67,49 +70,94 @@ async function handleCallback(url: URL) {
   const code = (url.searchParams.get("code") || "").replace(/#_$/, "");
   const finish = (kind: string, message: string) => redirect(`${ADMIN_URL}?instagram_${kind}=${encodeURIComponent(message)}`);
   if (error) return finish("error", error);
-  if (!state || !code) return finish("error","Callback Instagram tidak lengkap. Pastikan redirect URI dan Business Login Instagram cocok.");
+  if (!state || !code) return finish("error","Callback Instagram tidak lengkap. Periksa redirect URI Business Login for Instagram.");
   if (!APP_ID || !APP_SECRET || !REDIRECT_URI) return finish("error","Konfigurasi META_APP_ID, META_APP_SECRET, atau META_REDIRECT_URI belum tersedia.");
   const states = await db(`media_instagram_oauth_states?select=*&state=eq.${encodeURIComponent(state)}&expires_at=gt.${encodeURIComponent(new Date().toISOString())}&limit=1`);
   if (!states?.length) return finish("error","OAuth state tidak valid atau sudah kedaluwarsa. Ulangi koneksi.");
   await db(`media_instagram_oauth_states?state=eq.${encodeURIComponent(state)}`,{method:"DELETE"});
-  const form = new URLSearchParams({
-    client_id: APP_ID,
-    client_secret: APP_SECRET,
-    grant_type: "authorization_code",
-    redirect_uri: REDIRECT_URI,
-    code
-  });
-  const tokenUrl = new URL(`https://graph.facebook.com/${GRAPH_VERSION}/oauth/access_token`);
-  tokenUrl.searchParams.set("client_id",APP_ID);
-  tokenUrl.searchParams.set("client_secret",APP_SECRET);
-  tokenUrl.searchParams.set("redirect_uri",REDIRECT_URI);
-  tokenUrl.searchParams.set("code",code);
-  const tokenResponse = await fetch(tokenUrl);
-  const tokenPayload:any = await tokenResponse.json();
-  if (!tokenResponse.ok || tokenPayload.error || !tokenPayload.access_token) throw new Error(tokenPayload.error?.message || "Meta gagal memberikan access token.");
-  const accessToken = String(tokenPayload.access_token);
-  const assigned = await graph("me/assigned_instagram_accounts",{fields:"id,username",access_token:accessToken});
-  const accounts = Array.isArray(assigned.data) ? assigned.data : [];
-  if (!accounts.length) throw new Error("Tidak ada akun Instagram yang dibagikan ke konfigurasi Unified Login. Periksa aset Instagram pada konfigurasi Meta.");
-  if (accounts.length > 1) throw new Error("Lebih dari satu akun Instagram ditemukan. Atur satu aset Instagram pada konfigurasi Meta lalu hubungkan kembali.");
-  const profile = accounts[0];
-  const igId = String(profile.id || "");
-  if (!igId) throw new Error("Meta tidak mengembalikan ID akun Instagram.");
+
+  let accessToken = "";
+  let igId = "";
+  let username = "";
+  let expiresAt: string | null = null;
+  let savedMode = AUTH_MODE;
+
+  if (AUTH_MODE === "instagram_login") {
+    const form = new URLSearchParams({client_id:APP_ID,client_secret:APP_SECRET,grant_type:"authorization_code",redirect_uri:REDIRECT_URI,code});
+    const tokenResponse = await fetch("https://api.instagram.com/oauth/access_token",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:form});
+    const tokenPayload:any = await tokenResponse.json();
+    if (!tokenResponse.ok || tokenPayload.error || !tokenPayload.access_token) throw new Error(tokenPayload.error_message || tokenPayload.error?.message || "Instagram gagal memberikan access token. Pastikan produk Instagram Login dan redirect URI sudah dikonfigurasi.");
+    accessToken = String(tokenPayload.access_token);
+    const longUrl = new URL("https://graph.instagram.com/access_token");
+    longUrl.searchParams.set("grant_type","ig_exchange_token");
+    longUrl.searchParams.set("client_secret",APP_SECRET);
+    longUrl.searchParams.set("access_token",accessToken);
+    const longResponse = await fetch(longUrl);
+    const longPayload:any = await longResponse.json();
+    if (!longResponse.ok || longPayload.error || !longPayload.access_token) throw new Error(longPayload.error?.message || "Token Instagram jangka panjang gagal diperoleh.");
+    accessToken = String(longPayload.access_token);
+    if (Number(longPayload.expires_in) > 0) expiresAt = new Date(Date.now()+Number(longPayload.expires_in)*1000).toISOString();
+    const profile = await graph("me",{fields:"id,username",access_token:accessToken},"GET","graph.instagram.com");
+    igId = String(profile.id || tokenPayload.user_id || "");
+    username = String(profile.username || "");
+    if (!igId) throw new Error("Instagram tidak mengembalikan ID akun. Pastikan akun Business/Creator dan izin instagram_business_basic aktif.");
+  } else {
+    if (!LOGIN_CONFIG_ID) return finish("error","META_LOGIN_CONFIG_ID belum disetel untuk Unified/Facebook Login.");
+    const tokenUrl = new URL(`https://graph.facebook.com/${GRAPH_VERSION}/oauth/access_token`);
+    tokenUrl.searchParams.set("client_id",APP_ID);
+    tokenUrl.searchParams.set("client_secret",APP_SECRET);
+    tokenUrl.searchParams.set("redirect_uri",REDIRECT_URI);
+    tokenUrl.searchParams.set("code",code);
+    const tokenResponse = await fetch(tokenUrl);
+    const tokenPayload:any = await tokenResponse.json();
+    if (!tokenResponse.ok || tokenPayload.error || !tokenPayload.access_token) throw new Error(tokenPayload.error?.message || "Meta gagal memberikan access token.");
+    accessToken = String(tokenPayload.access_token);
+    const assigned = await graph("me/assigned_instagram_accounts",{fields:"id,username",access_token:accessToken},"GET","graph.facebook.com");
+    const accounts = Array.isArray(assigned.data) ? assigned.data : [];
+    if (!accounts.length) throw new Error("Tidak ada akun Instagram yang dibagikan ke konfigurasi Unified Login. Periksa aset Instagram pada konfigurasi Meta.");
+    if (accounts.length > 1) throw new Error("Lebih dari satu akun Instagram ditemukan. Atur satu aset Instagram pada konfigurasi Meta lalu hubungkan kembali.");
+    igId = String(accounts[0].id || "");
+    username = String(accounts[0].username || "");
+    savedMode = AUTH_MODE === "facebook_login" ? "facebook_login" : "unified_login";
+    if (!igId) throw new Error("Meta tidak mengembalikan ID akun Instagram.");
+  }
+
   const now = new Date().toISOString();
   await db("media_instagram_connections?on_conflict=id",{
-    method:"POST",
-    headers:{"prefer":"resolution=merge-duplicates,return=minimal"},
-    body:JSON.stringify({
-      id:1,page_id:igId,page_name:"Instagram Unified Login",
-      instagram_user_id:igId,
-      instagram_username:profile.username || "",
-      page_access_token:accessToken,
-      user_token_expires_at:null,
-      connected_by:states[0].admin_user_id,connected_at:now,updated_at:now
-    })
+    method:"POST",headers:{"prefer":"resolution=merge-duplicates,return=minimal"},
+    body:JSON.stringify({id:1,page_id:igId,page_name:savedMode === "instagram_login" ? "Instagram Login" : "Instagram Unified Login",
+      instagram_user_id:igId,instagram_username:username,page_access_token:accessToken,user_token_expires_at:expiresAt,
+      auth_mode:savedMode,connected_by:states[0].admin_user_id,connected_at:now,updated_at:now})
   });
-  return finish("connected",profile.username || "Instagram");
+  return finish("connected",username || "Instagram");
 }
+
+async function ensureVideoBucket() {
+  const headers = {apikey:SERVICE_KEY,authorization:`Bearer ${SERVICE_KEY}`,"content-type":"application/json"};
+  const check = await fetch(`${SB}/storage/v1/bucket/${VIDEO_BUCKET}`,{headers});
+  if (check.ok) {
+    const bucket:any = await check.json();
+    if (!bucket.public) throw new Error("Bucket media-reels sudah ada tetapi belum public. Atur bucket agar Meta dapat membaca video.");
+    if (Number(bucket.file_size_limit || 0) > 0 && Number(bucket.file_size_limit) < MAX_VIDEO_BYTES) throw new Error("Batas bucket media-reels lebih kecil dari 45 MB.");
+    return;
+  }
+  if (check.status !== 404) throw new Error("Tidak dapat memeriksa bucket video Supabase: HTTP "+check.status);
+  const created = await fetch(`${SB}/storage/v1/bucket`,{method:"POST",headers,
+    body:JSON.stringify({id:VIDEO_BUCKET,name:VIDEO_BUCKET,public:true,file_size_limit:MAX_VIDEO_BYTES,allowed_mime_types:["video/mp4"]})});
+  if (!created.ok && created.status !== 409) throw new Error("Gagal membuat bucket video Supabase: "+(await created.text()).slice(0,220));
+}
+
+async function storageSignedUpload(path: string) {
+  const encodedPath=path.split("/").map(encodeURIComponent).join("/");
+  const response = await fetch(`${SB}/storage/v1/object/upload/sign/${VIDEO_BUCKET}/${encodedPath}`,{
+    method:"POST",headers:{apikey:SERVICE_KEY,authorization:`Bearer ${SERVICE_KEY}`,"content-type":"application/json"},body:JSON.stringify({})
+  });
+  const data:any = await response.json();
+  if (!response.ok || !data.token) throw new Error(data.message || data.error || "Gagal membuat signed upload URL untuk video.");
+  return {token:String(data.token),upload_url:`${SB}/storage/v1/object/upload/sign/${VIDEO_BUCKET}/${encodedPath}?token=${encodeURIComponent(String(data.token))}`,
+    public_url:`${SB}/storage/v1/object/public/${VIDEO_BUCKET}/${encodedPath}`};
+}
+
 async function main(req: Request) {
   const url = new URL(req.url);
   const action = url.searchParams.get("action") || "";
@@ -117,21 +165,118 @@ async function main(req: Request) {
   if (action === "callback" && req.method === "GET") return await handleCallback(url);
   if (action === "start" && req.method === "GET") {
     const user = await requireAdmin(req);
-    if (!APP_ID || !REDIRECT_URI || !LOGIN_CONFIG_ID) return json({error:"Konfigurasi META_APP_ID, META_REDIRECT_URI, atau META_LOGIN_CONFIG_ID belum disetel."},503);
+    if (!APP_ID || !REDIRECT_URI || !APP_SECRET) return json({error:"META_APP_ID, META_APP_SECRET, dan META_REDIRECT_URI harus disetel."},503);
     const state = crypto.randomUUID()+crypto.randomUUID().replaceAll("-","");
     await db("media_instagram_oauth_states",{method:"POST",body:JSON.stringify({state,admin_user_id:user.id,expires_at:new Date(Date.now()+10*60*1000).toISOString()})});
-    const oauth = new URL(`https://www.facebook.com/${GRAPH_VERSION}/dialog/oauth`);
-    oauth.searchParams.set("client_id",APP_ID);
-    oauth.searchParams.set("config_id",LOGIN_CONFIG_ID);
-    oauth.searchParams.set("redirect_uri",REDIRECT_URI);
-    oauth.searchParams.set("state",state);
-    oauth.searchParams.set("response_type","code");
-    return json({url:oauth.toString()});
+    let oauth: URL;
+    if (AUTH_MODE === "instagram_login") {
+      oauth = new URL("https://www.instagram.com/oauth/authorize");
+      oauth.searchParams.set("client_id",APP_ID);oauth.searchParams.set("redirect_uri",REDIRECT_URI);
+      oauth.searchParams.set("response_type","code");
+      oauth.searchParams.set("scope","instagram_business_basic,instagram_business_content_publish,instagram_business_manage_insights");
+      oauth.searchParams.set("state",state);oauth.searchParams.set("force_authentication","1");oauth.searchParams.set("enable_fb_login","0");
+    } else {
+      if (!LOGIN_CONFIG_ID) return json({error:"META_LOGIN_CONFIG_ID belum disetel untuk Unified/Facebook Login."},503);
+      oauth = new URL(`https://www.facebook.com/${GRAPH_VERSION}/dialog/oauth`);
+      oauth.searchParams.set("client_id",APP_ID);oauth.searchParams.set("config_id",LOGIN_CONFIG_ID);
+      oauth.searchParams.set("redirect_uri",REDIRECT_URI);oauth.searchParams.set("state",state);oauth.searchParams.set("response_type","code");
+    }
+    return json({url:oauth.toString(),auth_mode:AUTH_MODE});
   }
   const user = await requireAdmin(req);
   if (action === "status" && req.method === "GET") {
     const c = await getConnection();
-    return json({connected:!!c,username:c?.instagram_username || null,page_name:c?.page_name || null,connected_at:c?.connected_at || null});
+    return json({connected:!!c,username:c?.instagram_username || null,page_name:c?.page_name || null,connected_at:c?.connected_at || null,auth_mode:c?.auth_mode || null,token_expires_at:c?.user_token_expires_at || null});
+  }
+  if (action === "video-upload-url" && req.method === "POST") {
+    const input = await req.json(), articleId = String(input.article_id || ""), size = Number(input.file_size || 0), mime = String(input.mime_type || "");
+    if (!articleId) return json({error:"Pilih artikel sebelum mengunggah video."},400);
+    if (mime !== "video/mp4") return json({error:"Instagram Reels memerlukan MP4. Browser ini belum menghasilkan MP4 yang kompatibel."},415);
+    if (!Number.isFinite(size) || size <= 0 || size > MAX_VIDEO_BYTES) return json({error:"Ukuran video harus lebih dari 0 dan maksimal 45 MB."},413);
+    const articles = await db(`media_articles?select=id,title,status,is_active,author_type,seller_id&id=eq.${encodeURIComponent(articleId)}&limit=1`);
+    const article = articles?.[0];
+    if (!article || article.status !== "published" || !article.is_active || article.author_type !== "editorial" || article.seller_id) return json({error:"Hanya artikel redaksi yang sedang terbit yang dapat dipakai untuk Reels."},400);
+    await ensureVideoBucket();
+    const path = `${articleId}/${crypto.randomUUID()}.mp4`, signed = await storageSignedUpload(path);
+    return json({bucket:VIDEO_BUCKET,path,upload_url:signed.upload_url,public_url:signed.public_url,max_bytes:MAX_VIDEO_BYTES});
+  }
+  if (action === "video-queue" && req.method === "POST") {
+    const input = await req.json(), articleId = String(input.article_id || ""), videoUrl = String(input.video_url || ""), storagePath = String(input.storage_path || "");
+    const publicPrefix = `${SB}/storage/v1/object/public/${VIDEO_BUCKET}/`;
+    if (!articleId || !videoUrl.startsWith(publicPrefix) || !storagePath || storagePath.includes("..")) return json({error:"URL atau lokasi video tidak valid."},400);
+    const articles = await db(`media_articles?select=id,title,status,is_active,author_type,seller_id&id=eq.${encodeURIComponent(articleId)}&limit=1`);
+    const article = articles?.[0];
+    if (!article || article.status !== "published" || !article.is_active || article.author_type !== "editorial" || article.seller_id) return json({error:"Hanya artikel redaksi yang sedang terbit yang dapat masuk antrean."},400);
+    const existing = await db(`media_instagram_video_distributions?select=id,status&article_id=eq.${encodeURIComponent(articleId)}&limit=1`);
+    if (existing?.[0] && ["publishing","published"].includes(existing[0].status)) return json({error:"Video untuk artikel ini sudah dipublikasikan atau sedang diproses."},409);
+    const payload = {article_id:articleId,article_title:article.title,article_url:`${ORIGIN}/artikel/${articleId}/`,video_url:videoUrl,storage_path:storagePath,
+      caption:String(input.caption || "").slice(0,2200),hashtags:String(input.hashtags || "").slice(0,1000),share_to_feed:input.share_to_feed !== false,
+      status:"queued",instagram_creation_id:null,instagram_media_id:null,instagram_permalink:null,error_message:null,created_by:user.id,updated_at:new Date().toISOString()};
+    const rows = await db("media_instagram_video_distributions?on_conflict=article_id",{method:"POST",headers:{"prefer":"resolution=merge-duplicates,return=representation"},body:JSON.stringify(payload)});
+    return json({item:rows?.[0] || null});
+  }
+  if (action === "video-list" && req.method === "GET") {
+    const rows = await db("media_instagram_video_distributions?select=*&order=updated_at.desc&limit=50");
+    return json({items:rows || []});
+  }
+  if (action === "video-prepare" && req.method === "POST") {
+    const input = await req.json(), rows = await db(`media_instagram_video_distributions?select=*&id=eq.${encodeURIComponent(String(input.id || ""))}&limit=1`);
+    const item = rows?.[0];
+    if (!item) return json({error:"Video Reels tidak ditemukan."},404);
+    if (!["queued","failed"].includes(item.status)) return json({error:"Video harus berada dalam status antre atau gagal sebelum disiapkan."},409);
+    const c = await getConnection();
+    if (!c) return json({error:"Akun Instagram belum terhubung. Hubungkan melalui Instagram Login terlebih dahulu."},409);
+    try {
+      const created = await graph(`${c.instagram_user_id}/media`,{media_type:"REELS",video_url:item.video_url,
+        caption:[item.caption,item.hashtags].filter(Boolean).join("\\n\\n"),share_to_feed:String(item.share_to_feed),access_token:c.page_access_token},"POST",graphHost(c.auth_mode));
+      const updated = await db(`media_instagram_video_distributions?id=eq.${encodeURIComponent(item.id)}`,{method:"PATCH",headers:{"prefer":"return=representation"},
+        body:JSON.stringify({status:"processing",instagram_creation_id:String(created.id),error_message:null,updated_at:new Date().toISOString()})});
+      return json({item:updated?.[0] || null});
+    } catch (error) {
+      await db(`media_instagram_video_distributions?id=eq.${encodeURIComponent(item.id)}`,{method:"PATCH",headers:{"prefer":"return=minimal"},
+        body:JSON.stringify({status:"failed",error_message:String(error?.message || error).slice(0,500),updated_at:new Date().toISOString()})});
+      return json({error:String(error?.message || error)},502);
+    }
+  }
+  if (action === "video-status" && req.method === "POST") {
+    const input = await req.json(), rows = await db(`media_instagram_video_distributions?select=*&id=eq.${encodeURIComponent(String(input.id || ""))}&limit=1`);
+    const item = rows?.[0];
+    if (!item) return json({error:"Video Reels tidak ditemukan."},404);
+    if (item.status !== "processing" || !item.instagram_creation_id) return json({item});
+    const c = await getConnection();if (!c) return json({error:"Akun Instagram belum terhubung."},409);
+    try {
+      const state = await graph(item.instagram_creation_id,{fields:"status_code,status",access_token:c.page_access_token},"GET",graphHost(c.auth_mode));
+      let status = item.status, errorMessage = null;
+      if (state.status_code === "FINISHED") status = "ready";
+      else if (state.status_code === "ERROR" || state.status_code === "EXPIRED") {status="failed";errorMessage=state.status || state.status_code;}
+      const updated = await db(`media_instagram_video_distributions?id=eq.${encodeURIComponent(item.id)}`,{method:"PATCH",headers:{"prefer":"return=representation"},
+        body:JSON.stringify({status,error_message:errorMessage,updated_at:new Date().toISOString()})});
+      return json({item:updated?.[0] || item,container_status:state.status_code,detail:state.status || null});
+    } catch (error) {return json({error:String(error?.message || error)},502);}
+  }
+  if (action === "video-publish" && req.method === "POST") {
+    const input = await req.json(), rows = await db(`media_instagram_video_distributions?select=*&id=eq.${encodeURIComponent(String(input.id || ""))}&limit=1`);
+    const item = rows?.[0];
+    if (!item) return json({error:"Video Reels tidak ditemukan."},404);
+    if (item.status !== "ready" || !item.instagram_creation_id) return json({error:"Video belum selesai diproses Meta. Periksa status sampai READY."},409);
+    const c = await getConnection();if (!c) return json({error:"Akun Instagram belum terhubung."},409);
+    const locked = await db(`media_instagram_video_distributions?id=eq.${encodeURIComponent(item.id)}&status=eq.ready`,{method:"PATCH",headers:{"prefer":"return=representation"},
+      body:JSON.stringify({status:"publishing",updated_at:new Date().toISOString()})});
+    if (!Array.isArray(locked) || !locked.length) return json({error:"Video sedang diproses oleh permintaan lain."},409);
+    try {
+      const published = await graph(`${c.instagram_user_id}/media_publish`,{creation_id:item.instagram_creation_id,access_token:c.page_access_token},"POST",graphHost(c.auth_mode));
+      const mediaId = String(published.id || "");if (!mediaId) throw new Error("Meta tidak mengembalikan ID media.");
+      await db(`media_instagram_video_distributions?id=eq.${encodeURIComponent(item.id)}`,{method:"PATCH",headers:{"prefer":"return=minimal"},
+        body:JSON.stringify({status:"published",instagram_media_id:mediaId,published_at:new Date().toISOString(),error_message:null,updated_at:new Date().toISOString()})});
+      let permalink = null;
+      try {const detail = await graph(mediaId,{fields:"permalink",access_token:c.page_access_token},"GET",graphHost(c.auth_mode));permalink=detail.permalink || null;} catch {}
+      if (permalink) await db(`media_instagram_video_distributions?id=eq.${encodeURIComponent(item.id)}`,{method:"PATCH",headers:{"prefer":"return=minimal"},body:JSON.stringify({instagram_permalink:permalink,updated_at:new Date().toISOString()})});
+      return json({success:true,media_id:mediaId,permalink});
+    } catch (error) {
+      await db(`media_instagram_video_distributions?id=eq.${encodeURIComponent(item.id)}`,{method:"PATCH",headers:{"prefer":"return=minimal"},
+        body:JSON.stringify({status:"failed",error_message:String(error?.message || error).slice(0,500),updated_at:new Date().toISOString()})});
+      return json({error:String(error?.message || error)},502);
+    }
   }
   if (action === "disconnect" && req.method === "POST") {
     await db("media_instagram_connections?id=eq.1",{method:"DELETE"});
@@ -175,23 +320,23 @@ async function main(req: Request) {
     try {
       const children:string[] = [];
       for (const imageUrl of item.slide_urls as string[]) {
-        const child = await graph(`${c.instagram_user_id}/media`,{image_url:imageUrl,is_carousel_item:"true",access_token:c.page_access_token},"POST");
+        const child = await graph(`${c.instagram_user_id}/media`,{image_url:imageUrl,is_carousel_item:"true",access_token:c.page_access_token},"POST",graphHost(c.auth_mode));
         children.push(child.id);
       }
       const parent = await graph(`${c.instagram_user_id}/media`,{media_type:"CAROUSEL",children:children.join(","),caption:[item.caption,item.hashtags].filter(Boolean).join("\n\n"),access_token:c.page_access_token},"POST");
       await db(`media_instagram_distributions?id=eq.${encodeURIComponent(item.id)}`,{method:"PATCH",headers:{"prefer":"return=minimal"},body:JSON.stringify({instagram_creation_id:parent.id,updated_at:new Date().toISOString()})});
       let ready = false;
       for (let i=0;i<18;i++) {
-        const status = await graph(parent.id,{fields:"status_code,status",access_token:c.page_access_token});
+        const status = await graph(parent.id,{fields:"status_code,status",access_token:c.page_access_token},"GET",graphHost(c.auth_mode));
         if (status.status_code === "FINISHED") { ready=true; break; }
         if (status.status_code === "ERROR") throw new Error(status.status || "Meta gagal memproses carousel.");
         await new Promise(r=>setTimeout(r,2000));
       }
       if (!ready) throw new Error("Meta belum menyelesaikan pemrosesan carousel. Coba ulang setelah beberapa saat.");
-      const published = await graph(`${c.instagram_user_id}/media_publish`,{creation_id:parent.id,access_token:c.page_access_token},"POST");
+      const published = await graph(`${c.instagram_user_id}/media_publish`,{creation_id:parent.id,access_token:c.page_access_token},"POST",graphHost(c.auth_mode));
       publishedMediaId = String(published.id);
       await db(`media_instagram_distributions?id=eq.${encodeURIComponent(item.id)}`,{method:"PATCH",headers:{"prefer":"return=minimal"},body:JSON.stringify({status:"published",instagram_media_id:publishedMediaId,published_at:new Date().toISOString(),updated_at:new Date().toISOString(),error_message:null})});
-      const detail = await graph(publishedMediaId,{fields:"permalink,timestamp",access_token:c.page_access_token});
+      const detail = await graph(publishedMediaId,{fields:"permalink,timestamp",access_token:c.page_access_token},"GET",graphHost(c.auth_mode));
       await db(`media_instagram_distributions?id=eq.${encodeURIComponent(item.id)}`,{method:"PATCH",headers:{"prefer":"return=minimal"},body:JSON.stringify({instagram_permalink:detail.permalink || null,updated_at:new Date().toISOString()})});
       return json({success:true,permalink:detail.permalink || null,media_id:publishedMediaId});
     } catch (error) {
