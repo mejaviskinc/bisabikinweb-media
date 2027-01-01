@@ -152,14 +152,25 @@ Kolom body pada lima record original tersimpan sebagai string JSON yang berisi a
 
 ## Media Web Studio (browser video editor)
 
-Dashboard redaksi memiliki pintasan **Media Web Studio** di `/studio/`. Modul ini memakai sesi Supabase admin yang sama dan memeriksa ulang email terverifikasi serta allowlist administrator sebelum memuat artikel.
+Dashboard redaksi menyediakan editor di `/studio/`. Modul ini memakai sesi Supabase admin yang sama dan memeriksa email terverifikasi serta allowlist administrator.
 
-Fitur versi awal:
-- Memilih artikel terbit dari `public.media_articles` untuk mengambil judul dan kategori.
-- Impor video lokal, pratinjau, pemilihan rasio 9:16 / 4:5 / 1:1 / 16:9, pengaturan rentang awal/akhir, dan overlay judul identitas Media Web.
-- Ekspor WebM melalui MediaRecorder dan Canvas di browser; video sumber diproses di perangkat pengguna.
-- File hasil ekspor diunduh ke perangkat. Versi awal belum mengunggah video ke Supabase Storage dan belum membuat antrean publikasi Instagram.
+Fitur:
+- Pilih artikel editorial yang sudah terbit untuk mengambil judul, kategori, dan caption.
+- Impor video lokal, pratinjau, potong rentang awal/akhir, dan pilih rasio 9:16 / 4:5 / 1:1 / 16:9.
+- Overlay judul/kategori Media Web serta satu segmen subtitle manual dengan waktu mulai/akhir. Ini **bukan** speech-to-text atau subtitle otomatis.
+- Ekspor MP4 jika browser menyediakan encoder MP4; jika tidak, editor mengunduh WebM dan tidak mengizinkan antrean Reels.
+- Simpan MP4 ke bucket publik Supabase `media-reels` melalui signed upload URL, lalu buat antrean video Reels.
+- Alur publikasi manual: siapkan container Instagram, periksa status container sampai READY, lalu admin menekan Terbitkan. Tidak ada autopost otomatis.
+- Batas upload internal: 45 MB per file. Instagram mengambil video dari URL publik; jangan unggah materi yang belum boleh dipublikasikan.
 
-**Batas integrasi CanCut:** CanCut resmi adalah aplikasi Rust/egui untuk Windows dan Android, bukan komponen web yang dapat ditanam langsung ke halaman statis. Modul browser ini adalah implementasi editor web terpisah; tidak menyalin source CanCut. Reuse/fork source CanCut secara langsung perlu diperlakukan sebagai proyek native terpisah dan mematuhi GPL-3.0. Jangan mengklaim modul browser ini sebagai port resmi CanCut.
+### Instagram Login dan Reels
 
-**Batas versi awal:** ekspor bergantung pada dukungan MediaRecorder/CanvasCaptureStream browser dan menghasilkan WebM, bukan MP4. Audio ikut diekspor bila browser menyediakan `HTMLMediaElement.captureStream()`. Belum ada multi-track audio/video, subtitle otomatis, keyframe, transisi, upload hasil ekspor, maupun autopost video Reels. Uji hasil ekspor pada Chrome/Android dan desktop sebelum dipakai produksi.
+Edge Function `media-instagram` mendukung Business Login for Instagram sebagai mode default (`META_AUTH_MODE=instagram_login`) dan mempertahankan mode Unified/Facebook Login sebagai fallback. Instagram Login memerlukan produk Instagram pada Meta App, redirect URI yang sama persis, serta izin `instagram_business_basic`, `instagram_business_content_publish`, dan `instagram_business_manage_insights`. Secrets server yang dibutuhkan: `META_APP_ID`, `META_APP_SECRET`, dan `META_REDIRECT_URI`. Jangan menaruh app secret atau service-role key di browser.
+
+Tabel `media_instagram_video_distributions` menyimpan status antrean Reels. RLS aktif dan akses tabel dicabut untuk anon/authenticated; hanya Edge Function dengan service role yang mengelolanya. Video di bucket publik dapat diambil siapa pun yang memiliki URL.
+
+### Batas teknis
+
+- Dukungan ekspor MP4 bergantung pada codec yang tersedia di browser/perangkat. WebM tidak dikonversi otomatis ke MP4; jangan mengantrekan WebM ke Instagram.
+- Belum ada multi-track, auto-subtitle/speech-to-text, keyframe, transisi, efek kompleks, atau encoder MP4 universal. Audio video sumber disertakan bila browser mendukung `HTMLMediaElement.captureStream()`.
+- CanCut resmi adalah aplikasi Rust/egui untuk Windows dan Android, bukan komponen web. Modul ini editor browser yang ditulis terpisah; tidak menyalin source CanCut. Fork/reuse source CanCut secara langsung harus mematuhi GPL-3.0.
