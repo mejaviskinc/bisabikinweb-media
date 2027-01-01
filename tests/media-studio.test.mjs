@@ -15,8 +15,11 @@ test('Media Web Studio exposes timed subtitles and Reels controls', () => {
   assert.match(js, /video-publish/);
 });
 
-test('Reels backend defaults to Instagram Login and protects admin actions', () => {
-  assert.match(edge, /AUTH_MODE = "instagram_login"/);
+test('Reels backend uses Facebook Login and protects admin actions', () => {
+  assert.match(edge, /AUTH_MODE = "facebook_login"/);
+  assert.match(edge, /pages_show_list,pages_read_engagement,instagram_basic,instagram_content_publish,business_management/);
+  assert.match(edge, /me\/accounts/);
+  assert.match(edge, /page_access_token:accessToken/);
   assert.match(edge, /instagram_business_content_publish/);
   assert.match(edge, /new FormData\(\)/);
   assert.match(edge, /instagram_business_manage_insights/);
