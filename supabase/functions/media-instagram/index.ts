@@ -9,8 +9,8 @@ const INSTAGRAM_APP_SECRET = Deno.env.get("META_INSTAGRAM_APP_SECRET") || APP_SE
 const REDIRECT_URI = Deno.env.get("META_REDIRECT_URI") || "";
 const ADMIN_URL = Deno.env.get("MEDIA_ADMIN_URL") || "https://media.bisabikinweb.site/admin/";
 const GRAPH_VERSION = Deno.env.get("META_GRAPH_VERSION") || "v27.0";
-const AUTH_MODE = "instagram_login";
-const LOGIN_CONFIG_ID = Deno.env.get("META_LOGIN_CONFIG_ID") || "";
+const AUTH_MODE = "facebook_login";
+
 const VIDEO_BUCKET = Deno.env.get("MEDIA_REELS_BUCKET") || "media-reels";
 const MAX_VIDEO_BYTES = 45 * 1024 * 1024;
 const ORIGIN = "https://media.bisabikinweb.site";
@@ -92,7 +92,7 @@ async function handleCallback(url: URL) {
   const code = (url.searchParams.get("code") || "").replace(/#_$/, "");
   const finish = (kind: string, message: string) => redirect(`${ADMIN_URL}?instagram_${kind}=${encodeURIComponent(message)}`);
   if (error) return finish("error", error);
-  if (!state || !code) return finish("error","Callback Instagram tidak lengkap. Periksa redirect URI Business Login for Instagram.");
+  if (!state || !code) return finish("error","Callback Facebook tidak lengkap. Periksa Valid OAuth Redirect URI pada Meta Developer.");
   if (!REDIRECT_URI || (AUTH_MODE === "instagram_login" ? (!INSTAGRAM_APP_ID || !INSTAGRAM_APP_SECRET) : (!APP_ID || !APP_SECRET))) return finish("error","App ID, App Secret, atau META_REDIRECT_URI belum dikonfigurasi untuk metode login yang dipilih.");
   const states = await db(`media_instagram_oauth_states?select=*&state=eq.${encodeURIComponent(state)}&expires_at=gt.${encodeURIComponent(new Date().toISOString())}&limit=1`);
   if (!states?.length) return finish("error","OAuth state tidak valid atau sudah kedaluwarsa. Ulangi koneksi.");
@@ -103,6 +103,8 @@ async function handleCallback(url: URL) {
   let username = "";
   let expiresAt: string | null = null;
   let savedMode = AUTH_MODE;
+  let pageId = "";
+  let pageName = "";
 
   if (AUTH_MODE === "instagram_login") {
     const form = new FormData();
@@ -130,7 +132,6 @@ async function handleCallback(url: URL) {
     username = String(profile.username || "");
     if (!igId) throw new Error("Instagram tidak mengembalikan ID akun. Pastikan akun Business/Creator dan izin instagram_business_basic aktif.");
   } else {
-    if (!LOGIN_CONFIG_ID) return finish("error","META_LOGIN_CONFIG_ID belum disetel untuk Unified/Facebook Login.");
     const tokenUrl = new URL(`https://graph.facebook.com/${GRAPH_VERSION}/oauth/access_token`);
     tokenUrl.searchParams.set("client_id",APP_ID);
     tokenUrl.searchParams.set("client_secret",APP_SECRET);
@@ -138,22 +139,41 @@ async function handleCallback(url: URL) {
     tokenUrl.searchParams.set("code",code);
     const tokenResponse = await fetch(tokenUrl);
     const tokenPayload:any = await tokenResponse.json();
-    if (!tokenResponse.ok || tokenPayload.error || !tokenPayload.access_token) throw new Error(tokenPayload.error?.message || "Meta gagal memberikan access token.");
-    accessToken = String(tokenPayload.access_token);
-    const assigned = await graph("me/assigned_instagram_accounts",{fields:"id,username",access_token:accessToken},"GET","graph.facebook.com");
-    const accounts = Array.isArray(assigned.data) ? assigned.data : [];
-    if (!accounts.length) throw new Error("Tidak ada akun Instagram yang dibagikan ke konfigurasi Unified Login. Periksa aset Instagram pada konfigurasi Meta.");
-    if (accounts.length > 1) throw new Error("Lebih dari satu akun Instagram ditemukan. Atur satu aset Instagram pada konfigurasi Meta lalu hubungkan kembali.");
-    igId = String(accounts[0].id || "");
-    username = String(accounts[0].username || "");
-    savedMode = AUTH_MODE === "facebook_login" ? "facebook_login" : "unified_login";
-    if (!igId) throw new Error("Meta tidak mengembalikan ID akun Instagram.");
+    if (!tokenResponse.ok || tokenPayload.error || !tokenPayload.access_token) throw new Error(tokenPayload.error?.message || "Facebook gagal memberikan access token. Periksa App ID, App Secret, dan Valid OAuth Redirect URI.");
+    const shortUserToken = String(tokenPayload.access_token);
+
+    const longUrl = new URL(`https://graph.facebook.com/${GRAPH_VERSION}/oauth/access_token`);
+    longUrl.searchParams.set("grant_type","fb_exchange_token");
+    longUrl.searchParams.set("client_id",APP_ID);
+    longUrl.searchParams.set("client_secret",APP_SECRET);
+    longUrl.searchParams.set("fb_exchange_token",shortUserToken);
+    const longResponse = await fetch(longUrl);
+    const longPayload:any = await longResponse.json();
+    if (!longResponse.ok || longPayload.error || !longPayload.access_token) throw new Error(longPayload.error?.message || "Facebook gagal menukar token menjadi token jangka panjang.");
+    const longUserToken = String(longPayload.access_token);
+    if (Number(longPayload.expires_in) > 0) expiresAt = new Date(Date.now()+Number(longPayload.expires_in)*1000).toISOString();
+
+    const pages = await graph("me/accounts",{fields:"id,name,access_token,instagram_business_account{id,username}",access_token:longUserToken},"GET","graph.facebook.com");
+    const candidates = (Array.isArray(pages.data) ? pages.data : []).filter((page:any)=>page?.id && page?.access_token && page?.instagram_business_account?.id);
+    if (!candidates.length) throw new Error("Facebook Login berhasil, tetapi tidak menemukan Instagram Professional yang terhubung ke Facebook Page. Pastikan akun Instagram sudah ditautkan ke Page dan akun Facebook memiliki akses ke Page tersebut.");
+    if (candidates.length > 1) throw new Error("Ditemukan lebih dari satu Facebook Page dengan Instagram Professional. Sisakan akses satu Page yang akan dipakai, lalu hubungkan ulang.");
+    const page = candidates[0];
+    pageId = String(page.id);
+    pageName = String(page.name || "Facebook Page");
+    igId = String(page.instagram_business_account.id);
+    username = String(page.instagram_business_account.username || "");
+    accessToken = String(page.access_token);
+
+    const verified = await graph(igId,{fields:"id,username",access_token:accessToken},"GET","graph.facebook.com");
+    if (String(verified.id || "") !== igId) throw new Error("Token Facebook tidak dapat memverifikasi akun Instagram yang terhubung.");
+    username = String(verified.username || username);
+    savedMode = "facebook_login";
   }
 
   const now = new Date().toISOString();
   await db("media_instagram_connections?on_conflict=id",{
     method:"POST",headers:{"prefer":"resolution=merge-duplicates,return=minimal"},
-    body:JSON.stringify({id:1,page_id:igId,page_name:savedMode === "instagram_login" ? "Instagram Login" : "Instagram Unified Login",
+    body:JSON.stringify({id:1,page_id:pageId || igId,page_name:pageName || (savedMode === "instagram_login" ? "Instagram Login" : "Facebook Page"),
       instagram_user_id:igId,instagram_username:username,page_access_token:accessToken,user_token_expires_at:expiresAt,
       auth_mode:savedMode,connected_by:states[0].admin_user_id,connected_at:now,updated_at:now})
   });
@@ -193,7 +213,7 @@ async function main(req: Request) {
   if (action === "callback" && req.method === "GET") return await handleCallback(url);
   if (action === "start" && req.method === "GET") {
     const user = await requireAdmin(req);
-    if (!REDIRECT_URI || (AUTH_MODE === "instagram_login" ? (!INSTAGRAM_APP_ID || !INSTAGRAM_APP_SECRET) : (!APP_ID || !APP_SECRET))) return json({error:"App ID, App Secret, dan META_REDIRECT_URI harus disetel untuk metode login yang dipilih."},503);
+    if (!REDIRECT_URI || (AUTH_MODE === "instagram_login" ? (!INSTAGRAM_APP_ID || !INSTAGRAM_APP_SECRET) : (!APP_ID || !APP_SECRET))) return json({error:"META_APP_ID, META_APP_SECRET, dan META_REDIRECT_URI harus disetel untuk Facebook Login."},503);
     const state = crypto.randomUUID()+crypto.randomUUID().replaceAll("-","");
     await db("media_instagram_oauth_states",{method:"POST",body:JSON.stringify({state,admin_user_id:user.id,expires_at:new Date(Date.now()+10*60*1000).toISOString()})});
     let oauth: URL;
@@ -204,10 +224,13 @@ async function main(req: Request) {
       oauth.searchParams.set("scope","instagram_business_basic,instagram_business_content_publish,instagram_business_manage_insights");
       oauth.searchParams.set("state",state);oauth.searchParams.set("force_reauth","true");oauth.searchParams.set("enable_fb_login","false");
     } else {
-      if (!LOGIN_CONFIG_ID) return json({error:"META_LOGIN_CONFIG_ID belum disetel untuk Unified/Facebook Login."},503);
       oauth = new URL(`https://www.facebook.com/${GRAPH_VERSION}/dialog/oauth`);
-      oauth.searchParams.set("client_id",APP_ID);oauth.searchParams.set("config_id",LOGIN_CONFIG_ID);
-      oauth.searchParams.set("redirect_uri",REDIRECT_URI);oauth.searchParams.set("state",state);oauth.searchParams.set("response_type","code");
+      oauth.searchParams.set("client_id",APP_ID);
+      oauth.searchParams.set("redirect_uri",REDIRECT_URI);
+      oauth.searchParams.set("state",state);
+      oauth.searchParams.set("response_type","code");
+      oauth.searchParams.set("scope","pages_show_list,pages_read_engagement,instagram_basic,instagram_content_publish,business_management");
+      oauth.searchParams.set("auth_type","rerequest");
     }
     return json({url:oauth.toString(),auth_mode:AUTH_MODE});
   }
@@ -258,7 +281,7 @@ async function main(req: Request) {
     if (!item) return json({error:"Video Reels tidak ditemukan."},404);
     if (!["queued","failed"].includes(item.status)) return json({error:"Video harus berada dalam status antre atau gagal sebelum disiapkan."},409);
     const c = await getConnection();
-    if (!c) return json({error:"Akun Instagram belum terhubung. Hubungkan melalui Instagram Login terlebih dahulu."},409);
+    if (!c) return json({error:"Akun Instagram belum terhubung. Hubungkan melalui Facebook Login terlebih dahulu."},409);
     try {
       const created = await graph(`${c.instagram_user_id}/media`,{media_type:"REELS",video_url:item.video_url,
         caption:[item.caption,item.hashtags].filter(Boolean).join("\\n\\n"),share_to_feed:String(item.share_to_feed),access_token:c.page_access_token},"POST",graphHost(c.auth_mode));
