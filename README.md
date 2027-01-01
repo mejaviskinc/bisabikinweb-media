@@ -148,3 +148,18 @@ Kolom body pada lima record original tersimpan sebagai string JSON yang berisi a
 - Zona Adsterra pemilik situs dimuat hanya pada halaman publik hasil build produksi: Native Banner, Banner 320×50, 300×250, 468×60, 160×300, 160×600, 728×90, serta Social Bar. Tidak dimuat pada build demo, dashboard admin, atau portal kontributor.
 - Slot 728×90/320×50 berada pada ruang khusus di atas identitas portal; Native Banner berada di antara kartu berita; ukuran persegi dan vertikal ditempatkan pada sidebar atau halaman artikel. Social Bar dimuat satu kali per halaman publik.
 - Jangan menambahkan loader Adsterra kedua di dashboard, template artikel, atau homepage. Uji tampilan dan perilaku setiap zona setelah deployment; logo, navigasi, dan area baca tidak boleh tertutup.
+
+
+## Media Web Studio (browser video editor)
+
+Dashboard redaksi memiliki pintasan **Media Web Studio** di `/studio/`. Modul ini memakai sesi Supabase admin yang sama dan memeriksa ulang email terverifikasi serta allowlist administrator sebelum memuat artikel.
+
+Fitur versi awal:
+- Memilih artikel terbit dari `public.media_articles` untuk mengambil judul dan kategori.
+- Impor video lokal, pratinjau, pemilihan rasio 9:16 / 4:5 / 1:1 / 16:9, pengaturan rentang awal/akhir, dan overlay judul identitas Media Web.
+- Ekspor WebM melalui MediaRecorder dan Canvas di browser; video sumber diproses di perangkat pengguna.
+- File hasil ekspor diunduh ke perangkat. Versi awal belum mengunggah video ke Supabase Storage dan belum membuat antrean publikasi Instagram.
+
+**Batas integrasi CanCut:** CanCut resmi adalah aplikasi Rust/egui untuk Windows dan Android, bukan komponen web yang dapat ditanam langsung ke halaman statis. Modul browser ini adalah implementasi editor web terpisah; tidak menyalin source CanCut. Reuse/fork source CanCut secara langsung perlu diperlakukan sebagai proyek native terpisah dan mematuhi GPL-3.0. Jangan mengklaim modul browser ini sebagai port resmi CanCut.
+
+**Batas versi awal:** ekspor bergantung pada dukungan MediaRecorder/CanvasCaptureStream browser dan menghasilkan WebM, bukan MP4. Audio ikut diekspor bila browser menyediakan `HTMLMediaElement.captureStream()`. Belum ada multi-track audio/video, subtitle otomatis, keyframe, transisi, upload hasil ekspor, maupun autopost video Reels. Uji hasil ekspor pada Chrome/Android dan desktop sebelum dipakai produksi.
