@@ -61,7 +61,7 @@ async function exportVideo(){
    y+=fontSize*1.45;ctx.fillStyle='#b6ff00';ctx.fillRect(w*.09,y,w*.82,Math.max(4,w*.006));ctx.fillStyle='#fff';ctx.font='800 '+Math.round(w*.022)+'px system-ui,sans-serif';ctx.fillText('MEDIA WEB INDONESIA',w*.09,y+Math.round(w*.045));
    if(video.currentTime<end&&!video.paused)raf=requestAnimationFrame(draw);
   }
-  video.pause();video.currentTime=start;await new Promise(function(resolve){video.onseeked=resolve;});recorder.start(250);await video.play();draw();status('Mengekspor video… jangan tutup tab sampai selesai.');
+  video.pause();if(Math.abs(video.currentTime-start)>.05)await new Promise(function(resolve){video.addEventListener('seeked',resolve,{once:true});video.currentTime=start;});recorder.start(250);await video.play();draw();status('Mengekspor video… jangan tutup tab sampai selesai.');
   await new Promise(function(resolve){var timer=setInterval(function(){if(video.currentTime>=end){clearInterval(timer);video.pause();if(recorder.state!=='inactive')recorder.stop();}},80);recorder.addEventListener('stop',function(){clearInterval(timer);resolve();},{once:true});});
   await done;var blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='media-web-'+Date.now()+'.webm';a.click();setTimeout(function(){URL.revokeObjectURL(url);},60000);status('Ekspor selesai. File WebM tersimpan di perangkat. Periksa hasil sebelum publikasi.');
  }catch(e){if(recorder&&recorder.state!=='inactive')recorder.stop();status('Ekspor gagal: '+e.message);}
