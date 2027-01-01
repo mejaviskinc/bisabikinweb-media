@@ -27,9 +27,9 @@ test('all admin navigation targets have matching dashboard views', () => {
 });
 
 test('admin assets use the deployed absolute admin paths', () => {
-  assert.match(html, /src="\/admin\/config\.js"/);
-  assert.match(html, /src="\/admin\/admin\.js"/);
-  assert.match(html, /src="\/admin\/contributors\.js"/);
+  assert.match(html, /src="\/admin\/config\.js(?:\?[^"]*)?"/);
+  assert.match(html, /src="\/admin\/admin\.js(?:\?[^"]*)?"/);
+  assert.match(html, /src="\/admin\/contributors\.js(?:\?[^"]*)?"/);
 });
 
 
