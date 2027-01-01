@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   schedule:
     - cron: '0 2 * * *' # Daily editorial refresh at 09:00 WIB
     - cron: '31 * * * *' # Existing hourly refresh retained
