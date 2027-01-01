@@ -262,6 +262,7 @@ async function main(req: Request) {
     try {
       const created = await graph(`${c.instagram_user_id}/media`,{media_type:"REELS",video_url:item.video_url,
         caption:[item.caption,item.hashtags].filter(Boolean).join("\\n\\n"),share_to_feed:String(item.share_to_feed),access_token:c.page_access_token},"POST",graphHost(c.auth_mode));
+      if (!created?.id) throw new Error("Instagram tidak mengembalikan ID container Reels.");
       const updated = await db(`media_instagram_video_distributions?id=eq.${encodeURIComponent(item.id)}`,{method:"PATCH",headers:{"prefer":"return=representation"},
         body:JSON.stringify({status:"processing",instagram_creation_id:String(created.id),error_message:null,updated_at:new Date().toISOString()})});
       return json({item:updated?.[0] || null});
@@ -296,9 +297,11 @@ async function main(req: Request) {
     const locked = await db(`media_instagram_video_distributions?id=eq.${encodeURIComponent(item.id)}&status=eq.ready`,{method:"PATCH",headers:{"prefer":"return=representation"},
       body:JSON.stringify({status:"publishing",updated_at:new Date().toISOString()})});
     if (!Array.isArray(locked) || !locked.length) return json({error:"Video sedang diproses oleh permintaan lain."},409);
+    let publishedMediaId: string | null = null;
     try {
       const published = await graph(`${c.instagram_user_id}/media_publish`,{creation_id:item.instagram_creation_id,access_token:c.page_access_token},"POST",graphHost(c.auth_mode));
       const mediaId = String(published.id || "");if (!mediaId) throw new Error("Meta tidak mengembalikan ID media.");
+      publishedMediaId = mediaId;
       await db(`media_instagram_video_distributions?id=eq.${encodeURIComponent(item.id)}`,{method:"PATCH",headers:{"prefer":"return=minimal"},
         body:JSON.stringify({status:"published",instagram_media_id:mediaId,published_at:new Date().toISOString(),error_message:null,updated_at:new Date().toISOString()})});
       let permalink = null;
@@ -306,6 +309,7 @@ async function main(req: Request) {
       if (permalink) await db(`media_instagram_video_distributions?id=eq.${encodeURIComponent(item.id)}`,{method:"PATCH",headers:{"prefer":"return=minimal"},body:JSON.stringify({instagram_permalink:permalink,updated_at:new Date().toISOString()})});
       return json({success:true,media_id:mediaId,permalink});
     } catch (error) {
+      if (publishedMediaId) return json({success:true,media_id:publishedMediaId,warning:"Reels sudah terbit, tetapi penyimpanan status/permalink belum lengkap. Jangan terbitkan ulang."});
       await db(`media_instagram_video_distributions?id=eq.${encodeURIComponent(item.id)}`,{method:"PATCH",headers:{"prefer":"return=minimal"},
         body:JSON.stringify({status:"failed",error_message:String(error?.message || error).slice(0,500),updated_at:new Date().toISOString()})});
       return json({error:String(error?.message || error)},502);

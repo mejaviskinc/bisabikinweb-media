@@ -15,11 +15,13 @@ async function gate(){
   var user=await request('/auth/v1/user');if(!user||!user.email||!user.email_confirmed_at)throw Error('Akun belum terverifikasi.');
   var rows=await request('/rest/v1/bbweb_admin_allowlist?select=email&email=eq.'+encodeURIComponent(user.email.toLowerCase())+'&limit=1');
   if(!Array.isArray(rows)||!rows.length)throw Error('Akun tidak memiliki akses administrator.');
-  $('app').classList.remove('hidden');await loadArticles();await refreshVideoQueue();
+  $('app').classList.remove('hidden');var mp4Available=preferredMime().indexOf('mp4')!==-1;$('exportBtn').textContent=mp4Available?'Ekspor MP4':'Ekspor WebM (unduh saja)';$('exportBtn').disabled=!supportsExport();if(!supportsExport())status('Browser ini belum mendukung ekspor video. Gunakan Chrome terbaru atau browser desktop.');await loadArticles();await refreshVideoQueue();
  }catch(e){$('authGate').classList.remove('hidden');status(e.message);}
 }
 function fmt(s){s=Math.max(0,Number(s)||0);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');}
-function setSource(file){if(videoUrl)URL.revokeObjectURL(videoUrl);videoUrl=URL.createObjectURL(file);video.src=videoUrl;video.load();lastExportBlob=null;lastExportMime='';$('queueBtn').disabled=true;$('emptyStage').classList.add('hidden');$('canvasWrap').classList.remove('hidden');$('exportBtn').disabled=false;status('Video dimuat di perangkat.');}
+function preferredMime(){if(!window.MediaRecorder||!MediaRecorder.isTypeSupported)return '';return ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(function(t){return MediaRecorder.isTypeSupported(t);})||'';}
+function supportsExport(){return !!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream&&preferredMime());}
+function setSource(file){if(videoUrl)URL.revokeObjectURL(videoUrl);videoUrl=URL.createObjectURL(file);video.src=videoUrl;video.load();lastExportBlob=null;lastExportMime='';$('queueBtn').disabled=true;$('exportBtn').disabled=!supportsExport();$('emptyStage').classList.add('hidden');$('canvasWrap').classList.remove('hidden');$('exportBtn').disabled=false;status('Video dimuat di perangkat.');}
 $('videoFile').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(f)setSource(f);});
 $('imageFile').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(!f)return;if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=URL.createObjectURL(f);video.poster=imageUrl;status('Gambar dipilih sebagai poster/rujukan visual.');});
 video.addEventListener('loadedmetadata',function(){ $('duration').textContent=fmt(video.duration);$('trimEnd').value=video.duration.toFixed(1);$('seek').max=video.duration||100;});
@@ -48,7 +50,7 @@ async function exportVideo(){
  var ctx=canvas.getContext('2d'),stream=canvas.captureStream(30),sourceStream=null,raf=0,chunks=[],recorder;
  try{
   if(video.captureStream){sourceStream=video.captureStream();sourceStream.getAudioTracks().forEach(function(t){stream.addTrack(t);});}
-  var mime=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(function(t){return MediaRecorder.isTypeSupported(t);});
+  var mime=preferredMime();
   if(!mime)throw Error('Browser tidak menyediakan encoder MP4 atau WebM yang didukung.');
   recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:Number($('quality').value)*1000000});
   recorder.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
@@ -64,7 +66,7 @@ async function exportVideo(){
   }
   video.pause();if(Math.abs(video.currentTime-start)>.05)await new Promise(function(resolve){video.addEventListener('seeked',resolve,{once:true});video.currentTime=start;});recorder.start(250);await video.play();draw();status('Mengekspor video… jangan tutup tab sampai selesai.');
   await new Promise(function(resolve){var timer=setInterval(function(){if(video.currentTime>=end){clearInterval(timer);video.pause();if(recorder.state!=='inactive')recorder.stop();}},80);recorder.addEventListener('stop',function(){clearInterval(timer);resolve();},{once:true});});
-  await done;var blob=new Blob(chunks,{type:mime}),isMp4=mime.indexOf('mp4')!==-1,ext=isMp4?'mp4':'webm';lastExportBlob=blob;lastExportMime=isMp4?'video/mp4':'video/webm';lastExportName='media-web-'+Date.now()+'.'+ext;var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=lastExportName;a.click();setTimeout(function(){URL.revokeObjectURL(url);},60000);$('queueBtn').disabled=!isMp4;status(isMp4?'Ekspor MP4 selesai. Video siap disimpan ke antrean Reels.':'Ekspor WebM selesai. Browser ini tidak mendukung MP4; file hanya dapat diunduh dan tidak bisa dipublikasikan sebagai Reels.');
+  await done;var blob=new Blob(chunks,{type:mime}),isMp4=mime.indexOf('mp4')!==-1,ext=isMp4?'mp4':'webm';lastExportBlob=blob;lastExportMime=isMp4?'video/mp4':'video/webm';lastExportName='media-web-'+Date.now()+'.'+ext;var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=lastExportName;a.click();setTimeout(function(){URL.revokeObjectURL(url);},60000);$('queueBtn').disabled=!isMp4;$('exportBtn').textContent=isMp4?'Ekspor MP4':'Ekspor WebM (unduh saja)';status(isMp4?'Ekspor MP4 selesai. Video siap disimpan ke antrean Reels.':'Ekspor WebM selesai. Browser ini tidak mendukung MP4; file hanya dapat diunduh dan tidak bisa dipublikasikan sebagai Reels.');
  }catch(e){if(recorder&&recorder.state!=='inactive')recorder.stop();status('Ekspor gagal: '+e.message);}
  finally{if(raf)cancelAnimationFrame(raf);stream.getTracks().forEach(function(t){t.stop();});if(sourceStream)sourceStream.getTracks().forEach(function(t){t.stop();});recording=false;$('exportBtn').disabled=false;btn.textContent=old;}
 }
