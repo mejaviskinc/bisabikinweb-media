@@ -356,7 +356,7 @@ async function main(req: Request) {
         const child = await graph(`${c.instagram_user_id}/media`,{image_url:imageUrl,is_carousel_item:"true",access_token:c.page_access_token},"POST",graphHost(c.auth_mode));
         children.push(child.id);
       }
-      const parent = await graph(`${c.instagram_user_id}/media`,{media_type:"CAROUSEL",children:children.join(","),caption:[item.caption,item.hashtags].filter(Boolean).join("\n\n"),access_token:c.page_access_token},"POST");
+      const parent = await graph(`${c.instagram_user_id}/media`,{media_type:"CAROUSEL",children:children.join(","),caption:[item.caption,item.hashtags].filter(Boolean).join("\n\n"),access_token:c.page_access_token},"POST",graphHost(c.auth_mode));
       await db(`media_instagram_distributions?id=eq.${encodeURIComponent(item.id)}`,{method:"PATCH",headers:{"prefer":"return=minimal"},body:JSON.stringify({instagram_creation_id:parent.id,updated_at:new Date().toISOString()})});
       let ready = false;
       for (let i=0;i<18;i++) {
