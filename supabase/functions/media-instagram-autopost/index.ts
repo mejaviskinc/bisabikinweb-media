@@ -2,6 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@5.9.6";
 import { Resvg } from "npm:@resvg/resvg-js@2.6.2";
 import decodePng from "npm:@jsquash/png/decode";
+import encodeJpeg from "npm:@jsquash/jpeg/encode";
 
 const SB = Deno.env.get("SUPABASE_URL")!;
 const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -19,6 +20,7 @@ async function rest(path: string, init: RequestInit = {}) {
   if (!r.ok) throw new Error(d?.message || d?.details || `Supabase REST ${r.status}`);
   return d;
 }
+function toBase64(bytes: Uint8Array) { let binary = ""; for (let i=0; i<bytes.length; i+=0x8000) binary += String.fromCharCode(...bytes.subarray(i, i+0x8000)); return btoa(binary); }
 function esc(s: string) { return s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&apos;"); }
 function lines(text: string, max = 29) {
   const out: string[] = []; let line = "";
