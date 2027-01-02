@@ -338,7 +338,7 @@ const editorConfig = process.env.MEDIA_CONTENT_SOURCE === 'media' ? (() => {
 await write('admin/index.html', await readFile(join(root,'src/admin.html'),'utf8'));
 await write('studio/index.html', await readFile(join(root,'src/studio.html'),'utf8'));
 await write('studio/studio.js', await readFile(join(root,'src/studio.js'),'utf8'));
-await write('carousel/index.html', await readFile(join(root,'src/carousel-template.html'),'utf8'));
+// The retired /carousel page is intentionally not emitted.
 await write('admin/admin.js', await readFile(join(root,'src/admin.js'),'utf8'));
 await write('admin/adsterra-admin.js', await readFile(join(root,'src/adsterra-admin.js'),'utf8'));
 await write('admin/instagram-admin.js', await readFile(join(root,'src/instagram-admin.js'),'utf8'));
