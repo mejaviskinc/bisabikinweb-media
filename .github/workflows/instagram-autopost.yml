@@ -1,6 +1,7 @@
 name: Media Web Instagram Autopost
 on:
   schedule:
+    - cron: '15 7 * * *' # 14:15 WIB
     - cron: '0 3,11 * * *' # 10:00 and 18:00 WIB
   workflow_dispatch:
   push:
