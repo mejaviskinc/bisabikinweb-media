@@ -1,11 +1,7 @@
-name: Media Web Instagram Autopost # Activepieces owns the schedule; workflow_dispatch remains available
+name: Media Web Instagram Autopost # Scheduled by Activepieces; manual dispatch retained
 run-name: Media Web Instagram Autopost
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/instagram-autopost.yml'
 permissions:
   id-token: write
   contents: read
