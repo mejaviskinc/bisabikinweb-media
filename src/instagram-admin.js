@@ -16,10 +16,50 @@ function escUrl(value){try{var u=new URL(String(value||''));return u.protocol===
 function paragraphs(value){if(Array.isArray(value))return value.map(function(v){return typeof v==='string'?v:(v&&v.text)||'';}).filter(Boolean);if(typeof value==='string')return value.split(/\n\s*\n/).filter(Boolean);return [];}
 function articleUrl(a){return 'https://media.bisabikinweb.site/artikel/'+encodeURIComponent(a.id)+'/';}
 function fillCaption(a){var url=articleUrl(a);$('igCaption').value=(a.title+'\n\n'+(a.summary||'').trim()+'\n\nBaca selengkapnya: '+url).slice(0,2200);}
-async function loadArticles(){var response=await fetch(base+'/rest/v1/media_articles?select=id,title,category,summary,body,cover_image_url,image_source_url,image_credit,image_license,image_caption,image_alt,status,is_active,author_type,seller_id&status=eq.published&is_active=eq.true&author_type=eq.editorial&seller_id=is.null&order=published_at.desc&limit=200',{headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+(session()||{}).access_token,Accept:'application/json'}});if(!response.ok)throw Error('Gagal memuat artikel terbit (HTTP '+response.status+').');articles=await response.json();var select=$('igArticleSelect'),old=select.value;select.replaceChildren();var first=document.createElement('option');first.value='';first.textContent='Pilih artikel terbit...';select.append(first);articles.forEach(function(a){var o=document.createElement('option');o.value=a.id;o.textContent=a.title;select.append(o);});if(articles.some(function(a){return a.id===old;}))select.value=old;selected=articles.find(function(a){return a.id===select.value;})||null;if(selected)fillCaption(selected);}
+async function loadArticles(){var response=await fetch(base+'/rest/v1/media_articles?select=id,title,category,summary,body,cover_image_url,image_source_url,image_credit,image_license,image_caption,image_alt,published_at,status,is_active,author_type,seller_id&status=eq.published&is_active=eq.true&author_type=eq.editorial&seller_id=is.null&order=published_at.desc&limit=200',{headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+(session()||{}).access_token,Accept:'application/json'}});if(!response.ok)throw Error('Gagal memuat artikel terbit (HTTP '+response.status+').');articles=await response.json();var select=$('igArticleSelect'),old=select.value;select.replaceChildren();var first=document.createElement('option');first.value='';first.textContent='Pilih artikel terbit...';select.append(first);articles.forEach(function(a){var o=document.createElement('option');o.value=a.id;o.textContent=a.title;select.append(o);});if(articles.some(function(a){return a.id===old;}))select.value=old;selected=articles.find(function(a){return a.id===select.value;})||null;if(selected)fillCaption(selected);}
 function wrap(ctx,text,max){var words=String(text||'').split(/\s+/),lines=[],line='';words.forEach(function(word){var test=line?line+' '+word:word;if(ctx.measureText(test).width>max&&line){lines.push(line);line=word;}else line=test;});if(line)lines.push(line);return lines;}
 function loadDocumentaryPhoto(url){return new Promise(function(resolve,reject){var image=new Image();image.crossOrigin='anonymous';image.onload=function(){resolve(image);};image.onerror=function(){reject(Error('Foto dokumentasi tidak dapat dimuat atau server foto tidak mengizinkan akses CORS. Gunakan foto berlisensi yang diunggah ke galeri Media Web.'));};image.src=url;});}
-async function drawSlide(index,item,a,total,photo){var c=document.createElement('canvas');c.width=1080;c.height=1350;var x=c.getContext('2d');if(!photo)throw Error('Foto dokumentasi asli wajib tersedia untuk carousel.');var scale=Math.max(1080/photo.width,1350/photo.height),w=photo.width*scale,h=photo.height*scale;x.drawImage(photo,(1080-w)/2,(1350-h)/2,w,h);var shade=x.createLinearGradient(0,0,0,1350);shade.addColorStop(0,'rgba(0,0,0,.22)');shade.addColorStop(.38,'rgba(0,0,0,.55)');shade.addColorStop(1,'rgba(0,0,0,.96)');x.fillStyle=shade;x.fillRect(0,0,1080,1350);x.fillStyle='#b6ff00';x.fillRect(0,0,1080,16);x.fillRect(76,92,74,8);x.fillStyle='#b6ff00';x.font='800 29px Arial';x.fillText('MEDIA WEB INDONESIA',76,160);x.fillStyle='#d7e4c9';x.font='700 22px Arial';x.fillText(String(a.category||'BERITA').toUpperCase().slice(0,45),76,220);x.fillStyle='#fff';var isTitle=index===0,fontSize=isTitle?72:62;x.font='800 '+fontSize+'px Arial';var lines=wrap(x,item.title,900),y=isTitle?650:590,maxLines=isTitle?6:4;lines.slice(0,maxLines).forEach(function(line){x.fillText(line,76,y);y+=fontSize*1.18;});y+=30;x.fillStyle='#edf1e9';x.font='400 37px Arial';wrap(x,item.copy,900).slice(0,5).forEach(function(line){x.fillText(line,76,y);y+=52;});x.fillStyle='#b6ff00';x.fillRect(76,1190,928,3);x.fillStyle='#f2f5ee';x.font='700 22px Arial';x.fillText('FOTO: '+String(a.image_credit||'').slice(0,72),76,1230);x.font='600 19px Arial';x.fillStyle='#d4d9ce';x.fillText('Sumber foto: '+new URL(a.image_source_url).hostname,76,1264);x.fillStyle='#b6ff00';x.font='800 25px Arial';x.fillText(String(index+1).padStart(2,'0')+' / '+String(total).padStart(2,'0'),900,1310);return c;}
+async function drawSlide(index,item,a,total,photo){
+ var c=document.createElement('canvas');c.width=1080;c.height=1350;var x=c.getContext('2d');
+ if(!photo)throw Error('Foto editorial asli wajib tersedia untuk carousel.');
+ x.fillStyle='#050505';x.fillRect(0,0,1080,1350);
+ var imageH=805,scale=Math.max(1080/photo.width,imageH/photo.height),w=photo.width*scale,h=photo.height*scale;
+ var shift=[0,.08,-.07,.13,-.11][index]||0;
+ x.save();x.beginPath();x.rect(0,0,1080,imageH);x.clip();x.drawImage(photo,(1080-w)/2+shift*1080,(imageH-h)/2,w,h);x.restore();
+ var fade=x.createLinearGradient(0,600,0,820);fade.addColorStop(0,'rgba(0,0,0,0)');fade.addColorStop(1,'rgba(0,0,0,.94)');x.fillStyle=fade;x.fillRect(0,560,1080,260);
+ x.fillStyle='#b6ff00';x.beginPath();x.roundRect(66,790,340,54,16);x.fill();
+ x.fillStyle='#050505';x.font='800 27px Arial';x.fillText(String(a.category||'BERITA').toUpperCase().slice(0,30),84,826);
+ x.fillStyle='#b6ff00';x.fillRect(66,874,7,Math.min(220,Math.max(130,wrap(x,item.title,850).length*54)));
+ x.fillStyle='#fff';var titleSize=58;x.font='800 '+titleSize+'px Arial';var titleLines=wrap(x,String(item.title||a.title).toUpperCase(),900).slice(0,4),y=922;
+ titleLines.forEach(function(line){x.fillText(line,94,y);y+=titleSize*1.12;});
+ y=Math.max(y+8,1110);x.fillStyle='#d9d9d9';x.font='400 29px Arial';
+ wrap(x,item.copy,900).slice(0,3).forEach(function(line){if(y<1230){x.fillText(line,66,y);y+=38;}});
+ x.fillStyle='#fff';x.font='700 23px Arial';x.fillText('bisabikinweb.site',66,1302);
+ x.fillStyle='#9a9a9a';x.fillRect(270,1276,2,34);
+ var date=a.published_at?new Date(a.published_at):new Date();var dateText=date.toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}).toUpperCase();
+ x.fillStyle='#cfcfcf';x.font='400 22px Arial';x.fillText(dateText,292,1302);
+ x.beginPath();x.arc(1002,1284,34,0,Math.PI*2);x.fillStyle='#242424';x.fill();
+ x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.moveTo(987,1284);x.lineTo(1015,1284);x.moveTo(1003,1272);x.lineTo(1015,1284);x.lineTo(1003,1296);x.stroke();
+ return c;
+}
+async function makeCarousel(a){
+ var photoUrl=escUrl(a.cover_image_url);if(!photoUrl)throw Error('Artikel ini belum memiliki foto cover HTTPS. Lengkapi foto editorial sebelum membuat carousel.');
+ if(!a.image_credit||!a.image_license||!a.image_source_url)throw Error('Metadata hak foto belum lengkap (kredit, lisensi, dan sumber). Lengkapi di artikel Media Web sebelum posting.');
+ var photo=await loadDocumentaryPhoto(photoUrl),items=slideContent(a);if(items.length!==5)throw Error('Carousel harus terdiri dari tepat 5 slide.');
+ var s=session();if(!s||!s.access_token)throw Error('Sesi admin kedaluwarsa. Login ulang sebelum mengunggah slide.');
+ var preview=$('igSlidePreview');if(preview)preview.replaceChildren();
+ var urls=[];
+ for(var i=0;i<items.length;i++){
+  var canvas=await drawSlide(i,items[i],a,items.length,photo);
+  if(preview){var thumb=document.createElement('img');thumb.src=canvas.toDataURL('image/jpeg',.82);thumb.alt='Pratinjau slide '+(i+1);thumb.style.cssText='width:min(100%,210px);height:auto;border-radius:10px;border:1px solid #333';preview.append(thumb);}
+  var blob=await new Promise(function(resolve,reject){canvas.toBlob(function(b){b?resolve(b):reject(Error('Gagal merender slide '+(i+1)+'.'));},'image/jpeg',.9);});
+  var path='carousel/'+String(a.id).replace(/[^a-zA-Z0-9_-]/g,'_')+'/'+Date.now()+'-'+String(i+1).padStart(2,'0')+'.jpg';
+  var upload=await fetch(base+'/storage/v1/object/instagram-carousel/'+path,{method:'POST',headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+s.access_token,'Content-Type':'image/jpeg','x-upsert':'true'},body:blob});
+  if(!upload.ok){var err=await upload.text();throw Error('Upload slide '+(i+1)+' gagal (HTTP '+upload.status+'): '+err.slice(0,180));}
+  urls.push(base+'/storage/v1/object/public/instagram-carousel/'+path);
+ }
+ return urls;
+}
 function slideContent(a){var p=paragraphs(a.body),summary=(a.summary||'').trim();if(String(a.id).indexOf('danantara-dsi-tetapkan-biaya-pemantauan-ekspor')===0){return [
 {title:'TARIF EKSPOR DSI MULAI BERLAKU',copy:'Mulai 1 Januari 2027, eksportir batu bara, kelapa sawit, dan ferroalloy memasuki skema layanan NADI.'},
 {title:'BIAYA KONTRAK Rp2,5 JUTA',copy:'Biaya kontrak dikenakan satu kali untuk setiap kontrak penjualan yang diunggah dan lolos validasi DSI.'},
