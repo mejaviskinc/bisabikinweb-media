@@ -1,4 +1,4 @@
-name: Media Web Instagram Autopost
+name: Media Web Instagram Autopost # supports immediate manual test through workflow_dispatch
 run-name: Media Web Instagram Autopost
 on:
   schedule:
