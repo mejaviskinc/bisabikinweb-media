@@ -23,9 +23,13 @@ async function drawSlide(index,item,a,total,photo){
  var c=document.createElement('canvas');c.width=1080;c.height=1350;var x=c.getContext('2d');
  if(!photo)throw Error('Foto editorial asli wajib tersedia untuk carousel.');
  x.fillStyle='#050505';x.fillRect(0,0,1080,1350);
- var imageH=805,scale=Math.max(1080/photo.width,imageH/photo.height),w=photo.width*scale,h=photo.height*scale;
- var shift=[0,.08,-.07,.13,-.11][index]||0;
- x.save();x.beginPath();x.rect(0,0,1080,imageH);x.clip();x.drawImage(photo,(1080-w)/2+shift*1080,(imageH-h)/2,w,h);x.restore();
+ var imageH=805;
+ // Use distinct editorial crops per slide instead of stamping the exact same frame five times.
+ var zoom=[1.02,1.22,1.38,1.16,1.30][index]||1.02;
+ var scale=Math.max(1080/photo.width,imageH/photo.height)*zoom,w=photo.width*scale,h=photo.height*scale;
+ var pan=[0,-.10,.12,-.16,.18][index]||0;
+ x.save();x.beginPath();x.rect(0,0,1080,imageH);x.clip();
+ x.drawImage(photo,(1080-w)/2+pan*1080,(imageH-h)/2,w,h);x.restore();
  var fade=x.createLinearGradient(0,600,0,820);fade.addColorStop(0,'rgba(0,0,0,0)');fade.addColorStop(1,'rgba(0,0,0,.94)');x.fillStyle=fade;x.fillRect(0,560,1080,260);
  x.fillStyle='#b6ff00';x.beginPath();x.roundRect(66,790,340,54,16);x.fill();
  x.fillStyle='#050505';x.font='800 27px Arial';x.fillText(String(a.category||'BERITA').toUpperCase().slice(0,30),84,826);
@@ -60,19 +64,37 @@ async function makeCarousel(a){
  }
  return urls;
 }
-function slideContent(a){var p=paragraphs(a.body),summary=(a.summary||'').trim();if(String(a.id).indexOf('danantara-dsi-tetapkan-biaya-pemantauan-ekspor')===0){return [
-{title:'TARIF EKSPOR DSI MULAI BERLAKU',copy:'Mulai 1 Januari 2027, eksportir batu bara, kelapa sawit, dan ferroalloy memasuki skema layanan NADI.'},
-{title:'BIAYA KONTRAK Rp2,5 JUTA',copy:'Biaya kontrak dikenakan satu kali untuk setiap kontrak penjualan yang diunggah dan lolos validasi DSI.'},
-{title:'BIAYA VARIABEL 0,5%',copy:'Biaya variabel dihitung dari nilai ekspor FOB dalam PEB. Ada batas minimum Rp10.000 untuk setiap PEB.'},
-{title:'BAGAIMANA ALURNYA?',copy:'Dokumen kontrak dan PEB disampaikan melalui NADI. DSI memeriksa kesesuaian data sebelum dokumen diteruskan ke CEISA Bea Cukai.'},
-{title:'INDUSTRI MINTA EVALUASI',copy:'Asosiasi menyoroti potensi beban tambahan bagi eksportir dan petani. Dampak riilnya perlu dipantau setelah kebijakan berjalan.'}
-];}return [
-{title:a.title,copy:summary||'Informasi terbaru dari Media Web Indonesia.'},
-{title:'Ringkasan Berita',copy:summary||p[0]||a.title},
-{title:'Informasi Utama',copy:p[0]||summary||a.title},
-{title:'Konteks Berita',copy:p[1]||p[0]||summary||a.title},
-{title:'Baca Selengkapnya',copy:'Ikuti perkembangan dan baca laporan lengkapnya di Media Web Indonesia. Sumber dan detail tersedia pada artikel asli.'}
-];}
+function slideContent(a){
+ var raw=Array.isArray(a.body)?a.body.map(function(v){return v&&v.text||'';}).filter(Boolean):paragraphs(a.body);
+ var p=raw.filter(function(v){return v&&!/^.{2,90}$/.test(v)||/[.!?]/.test(v);});
+ var summary=(a.summary||'').trim();
+ if(String(a.id)==='ieu-cepa-berlaku-2027-peluang-ekspor-indonesia-uni-eropa'){
+  return [
+   {title:'IEU-CEPA MULAI BERLAKU',copy:'Perjanjian perdagangan Indonesia dan Uni Eropa mulai diterapkan sementara pada 1 Januari 2027.'},
+   {title:'PASAR EROPA TERBUKA LEBIH LUAS',copy:'Peluang mencakup manufaktur, produk pertanian dan perikanan bernilai tambah, industri hijau, serta ekonomi digital.'},
+   {title:'TARIF BUKAN SATU-SATUNYA SYARAT',copy:'Eksportir tetap harus memeriksa kode HS, jadwal tarif produk, aturan asal barang, dan dokumen kepabeanan sebelum menyusun kontrak.'},
+   {title:'STANDAR PRODUK JADI PENENTU',copy:'Mutu, keamanan, pelabelan, sertifikasi, dan ketertelusuran bahan baku menentukan kesiapan produk memasuki pasar Uni Eropa.'},
+   {title:'UMKM PERLU SIAPKAN RANTAI PASOK',copy:'Kapasitas produksi, pembiayaan, sertifikasi, dan jaringan distribusi perlu diperkuat agar peluang IEU-CEPA bisa menjadi ekspor nyata.'}
+  ];
+ }
+ if(String(a.id).indexOf('danantara-dsi-tetapkan-biaya-pemantauan-ekspor')===0){
+  return [
+   {title:'TARIF EKSPOR DSI MULAI BERLAKU',copy:'Mulai 1 Januari 2027, eksportir batu bara, kelapa sawit, dan ferroalloy memasuki skema layanan NADI.'},
+   {title:'BIAYA KONTRAK Rp2,5 JUTA',copy:'Biaya kontrak dikenakan satu kali untuk setiap kontrak penjualan yang diunggah dan lolos validasi DSI.'},
+   {title:'BIAYA VARIABEL 0,5%',copy:'Biaya variabel dihitung dari nilai ekspor FOB dalam PEB. Ada batas minimum Rp10.000 untuk setiap PEB.'},
+   {title:'DOKUMEN DIPROSES MELALUI NADI',copy:'Dokumen kontrak dan PEB disampaikan melalui NADI. DSI memeriksa kesesuaian data sebelum diteruskan ke CEISA Bea Cukai.'},
+   {title:'DAMPAK BIAYA PERLU DIPANTAU',copy:'Pelaku industri menyoroti potensi beban tambahan. Dampaknya terhadap eksportir dan rantai pasok perlu dievaluasi setelah kebijakan berjalan.'}
+  ];
+ }
+ if(p.length<3)throw Error('Isi artikel belum cukup untuk menyusun lima slide faktual. Lengkapi artikel sebelum render.');
+ return [
+  {title:a.title,copy:summary||p[0]},
+  {title:'FAKTA UTAMA',copy:p[0]},
+  {title:'APA YANG BERUBAH?',copy:p[1]},
+  {title:'DAMPAK DAN TANTANGAN',copy:p[2]},
+  {title:'HAL YANG PERLU DIPANTAU',copy:p[3]||p[2]}
+ ];
+}
 function statusLabel(s){var labels={draft:'Draft',queued:'Dalam antrean',publishing:'Sedang diproses',published:'Terbit',failed:'Gagal',needs_review:'Perlu ditinjau'};return labels[s]||s;}
 async function refreshStatus(){try{var s=await call('status','GET');$('igConnectionText').textContent=s.connected?'Terhubung melalui Instagram Login ke @'+s.username:'Belum ada akun Instagram yang terhubung melalui Instagram Login.';$('igConnectionBadge').textContent=s.connected?'Terhubung':'Belum terhubung';$('igDisconnectBtn').hidden=!s.connected;$('igConnectBtn').textContent=s.connected?'Hubungkan ulang via Instagram':'Hubungkan Instagram';}catch(e){$('igConnectionText').textContent=e.message;$('igConnectionBadge').textContent='Perlu pemeriksaan';}}
 async function refreshQueue(){try{var data=await call('list','GET'),body=$('igQueueRows');body.replaceChildren();if(!data.items||!data.items.length){var empty=document.createElement('tr'),cell=document.createElement('td');cell.colSpan=4;cell.className='empty';cell.textContent='Belum ada konten distribusi.';empty.append(cell);body.append(empty);return;}data.items.forEach(function(item){var tr=document.createElement('tr'),a=document.createElement('td'),st=document.createElement('td'),time=document.createElement('td'),act=document.createElement('td');a.textContent=item.article_title||item.article_id;st.textContent=statusLabel(item.status);time.textContent=item.published_at?new Date(item.published_at).toLocaleString('id-ID'):(item.updated_at?new Date(item.updated_at).toLocaleString('id-ID'):'—');if(item.instagram_permalink){var link=document.createElement('a');link.href=item.instagram_permalink;link.target='_blank';link.rel='noopener';link.textContent='Lihat Instagram ↗';link.className='button small';act.append(link);}else if(item.status==='queued'||item.status==='failed'){var btn=document.createElement('button');btn.type='button';btn.className='button primary small';btn.textContent=item.status==='failed'?'Coba lagi':'Terbitkan';btn.addEventListener('click',async function(){if(!confirm('Terbitkan carousel untuk artikel ini ke Instagram?'))return;btn.disabled=true;try{var result=await call('publish','POST',{id:item.id});say('Berhasil diterbitkan: '+(result.permalink||'Instagram media ID '+result.media_id));await refreshQueue();}catch(e){say(e.message,true);await refreshQueue();}finally{btn.disabled=false;}});act.append(btn);}else if(item.status==='needs_review'){act.textContent=item.error_message||'Artikel berubah. Buat ulang carousel setelah ditinjau.';}else act.textContent=item.error_message||'—';tr.append(a,st,time,act);body.append(tr);});}catch(e){say(e.message,true);}}
