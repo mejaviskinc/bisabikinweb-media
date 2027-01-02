@@ -8,6 +8,11 @@ on:
         required: false
         type: boolean
         default: false
+      article_id:
+        description: 'Optional article ID for dry-run testing only'
+        required: false
+        type: string
+        default: ''
 permissions:
   id-token: write
   contents: read
@@ -34,4 +39,4 @@ jobs:
           curl --fail-with-body --silent --show-error -X POST \
             -H "Authorization: Bearer $OIDC_TOKEN" \
             -H "Content-Type: application/json" \
-            "https://kdlrobdzlxpjlkxbvzsd.supabase.co/functions/v1/media-instagram-autopost?dry_run=${{ inputs.dry_run }}"
+            "https://kdlrobdzlxpjlkxbvzsd.supabase.co/functions/v1/media-instagram-autopost?dry_run=${{ inputs.dry_run }}&article_id=${{ inputs.article_id }}"
