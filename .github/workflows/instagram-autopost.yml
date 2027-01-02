@@ -1,4 +1,4 @@
-name: Media Web Instagram Autopost # supports immediate manual test through workflow_dispatch
+name: Media Web Instagram Autopost # supports immediate manual test through workflow_dispatch; retry after Graph host fix
 run-name: Media Web Instagram Autopost
 on:
   schedule:
