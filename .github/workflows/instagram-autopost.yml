@@ -2,6 +2,12 @@ name: Media Web Instagram Autopost # Scheduled by Activepieces; manual dispatch 
 run-name: Media Web Instagram Autopost
 on:
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Render and validate carousel without publishing to Instagram'
+        required: false
+        type: boolean
+        default: false
 permissions:
   id-token: write
   contents: read
@@ -28,4 +34,4 @@ jobs:
           curl --fail-with-body --silent --show-error -X POST \
             -H "Authorization: Bearer $OIDC_TOKEN" \
             -H "Content-Type: application/json" \
-            "https://kdlrobdzlxpjlkxbvzsd.supabase.co/functions/v1/media-instagram-autopost"
+            "https://kdlrobdzlxpjlkxbvzsd.supabase.co/functions/v1/media-instagram-autopost?dry_run=${{ inputs.dry_run }}"
